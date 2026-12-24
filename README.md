@@ -40,9 +40,10 @@ python -m gitscape --user octocat
 | 从上次快照重新生成 | `python -m gitscape --user octocat --offline` |
 | 离线做一张横幅 | `python -m gitscape --user octocat --components banner --offline` |
 | 只生成贡献图和统计 | `python -m gitscape --user octocat --components activity,metrics` |
+| 置顶两个项目，其余自动补位 | `python -m gitscape --user octocat --pinned-projects Hello-World,Spoon-Knife --live` |
 | 自选技术卡片 | `python -m gitscape --user octocat --components banner,skills --skills python,kotlin` |
 
-使用 `--components` 或 `--skills` 时，输出目录名带有组合后缀，以终端打印的路径为准。发布整页只需复制生成目录下的 `README.md` 和存在的 `assets/`。本地预览和缓存文件 `preview.html`、`snapshot.json` 无需上传。
+使用 `--components`、`--skills` 或 `--pinned-projects` 时，输出目录名带有组合后缀，以终端打印的路径为准。发布整页只需复制生成目录下的 `README.md` 和存在的 `assets/`。本地预览和缓存文件 `preview.html`、`snapshot.json` 无需上传。
 
 <a id="publish"></a>
 ## 用 GitHub Actions 自动发布
@@ -80,7 +81,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@c188a951534312f05cfa88ef1ea07b98d8fb9aee
+        uses: os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf
         with:
           username: ${{ github.repository_owner }}
         env:
@@ -113,12 +114,13 @@ jobs:
 以下步骤只生成文件。通过 `steps.profile.outputs.directory` 取得当前运行器上的绝对目录，后续可以自行选择要复制的文件。
 
 ```yaml
-- uses: os233/GitScape@c188a951534312f05cfa88ef1ea07b98d8fb9aee
+- uses: os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf
   id: profile
   with:
     username: ${{ github.repository_owner }}
     components: banner,intro,skills,activity,projects,footer
     skills: python,javascript
+    pinned_projects: Hello-World,Spoon-Knife  # 可选，换成你的仓库名
   env:
     GITHUB_TOKEN: ${{ github.token }}
 ```
@@ -128,6 +130,7 @@ jobs:
 | `username` | 填登录名，或使用上面的仓库所有者表达式。省略时使用 Action 自带的 profile.toml |
 | `components` | 可选，按逗号分隔，顺序决定布局。不填则使用账号的默认组合 |
 | `skills` | 可选，按逗号分隔的技术卡片名。显式选组件时要把 `skills` 加入组件列表 |
+| `pinned_projects` | 可选，用英文逗号分隔最多 6 个仓库名。[置顶与补位规则](#featured) |
 | `live` | 默认 `auto`，提供用户名时在线生成。用 `'true'` 强制刷新，`'false'` 禁止联网。新运行器没有其他用户的快照 |
 
 远程 Action 使用所固定版本的配置。需要自定义简介、项目别名或链接时，可在自己的 GitScape 副本修改 `profile.toml`，检出副本后用 `uses: ./` 运行。GitScape 自己的 [Check GitScape](./.github/workflows/profile.yml) 仅做检查和摘要，不向任何个人主页推送。
@@ -143,7 +146,7 @@ jobs:
 | `skills` | Python、JavaScript、Kotlin、GitHub Actions 技术卡片 | 本地，可选 |
 | `activity` | 56 天贡献曲线、总量、活跃天数和峰值 | GitHub 公开贡献日历 |
 | `metrics` | GitScape 指数、开发统计和主要语言 | 公开日历、GraphQL 或 REST 搜索、仓库和动态 |
-| `projects` | 最多 6 个项目，带语言、简介及发布链接 | 自有公开仓库与动态 |
+| `projects` | 最多 6 个项目，支持置顶、自动补位、图标、简介和发布链接 | 自有公开仓库与动态 |
 | `recent` | 折叠展示最近 8 条项目动态和数据说明 | 自有公开仓库与动态 |
 | `footer` | 像素山脊与可选文案 | 本地 |
 
@@ -161,6 +164,20 @@ jobs:
   <img src="./profile/assets/icons/githubactions.svg" width="148" alt="GitHub Actions">
 </p>
 
+<a id="featured"></a>
+### 精选项目与自动补位
+
+[![精选项目的浅色和深色预览，GitScape 与 HuanMeow 置顶，其余四项自动补位](./examples/projects.png)](./profile/README.md#精选项目)
+
+只想自动展示最近更新的项目，保留默认配置即可。要固定顺序，在工作流生成步骤的 `with` 中加入 `pinned_projects: Hello-World,Spoon-Knife`，或在本地按下方 TOML 示例配置。命令行和 Action 的显式列表会覆盖文件里的置顶顺序。
+
+- 只填仓库名，省略用户名和 URL。按填写顺序展示，匹配时忽略大小写。重复名称或超过 6 项会在联网前报错。
+- 仅展示自己的公开仓库。不存在、私有、已归档、Fork 和同名主页仓库都会跳过，不占位置。
+- 有效置顶项目先入选，空位按最新有效动态补齐，最后才选没有动态的仓库。合格项目不足 6 个时按实际数量显示。最近动态独立按时间倒序排列。
+- 离线生成只能从已有快照中选择项目。新置顶的仓库没出现时，带上相同的置顶参数运行一次 `--live`。
+
+图标和简介按账号配置。示例里的 11 个仓库都配有本地像素图标和中文简介。未配置图标的仓库显示文字链接，未配置简介时使用仓库描述。
+
 ### 自定义组合
 
 下面是一份可独立使用的 `profile.toml`。数组顺序就是展示顺序。去掉不想显示的组件即可。
@@ -172,6 +189,7 @@ intro = "写程序，也画小图标。"
 link_title = "我的博客 ↗"
 link_url = "https://example.org/"
 skills = ["python", "javascript", "kotlin", "githubactions"]
+pinned_projects = ["Hello-World", "Spoon-Knife"]
 footer_text = "See you on GitHub."
 
 [names]
@@ -200,7 +218,7 @@ Hello-World = "我的第一个项目"
 <a id="metrics"></a>
 ## 认证与统计口径
 
-**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@c188a951534312f05cfa88ef1ea07b98d8fb9aee`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。只改 GitScape 仓库不会改变已固定旧提交的主页。
+**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。只改 GitScape 仓库不会改变已固定旧提交的主页。
 
 | 在线生成 `metrics` | 提交与提交仓库 | PR 和 Issue |
 | --- | --- | --- |
@@ -246,7 +264,7 @@ env:
 
 获星是账号自有公开仓库的星数之和，剔除 Fork、归档库和同名主页库。语言以该集合中标有主语言的仓库数为分母，只显示前三种。
 
-精选项目取最近推送或新建的 12 个自有公开候选库。每库从最近更新的 40 个已关闭 PR、最近 20 个版本和默认分支提交中选择最新有效动态。忽略未合并 PR、机器人 PR、草稿版和机器人提交。仓库明确关闭 PR 功能时跳过 PR 查询，仍统计版本和提交。最多向前扫描 500 条提交，无法确定时停止更新。最多展示 6 个项目和 8 条动态。
+候选仓库最多 12 个，先纳入有效置顶项目，再按最近推送或新建时间补齐。精选项目、最近动态与近期维护分数共用这批候选库。每库从最近更新的 40 个已关闭 PR、最近 20 个版本和默认分支提交中选择最新有效动态。忽略未合并 PR、机器人 PR、草稿版和机器人提交。仓库明确关闭 PR 功能时跳过 PR 查询，仍统计版本和提交。最多向前扫描 500 条提交，无法确定时停止更新。最多展示 6 个项目和 8 条动态。
 
 ### GitScape 活跃指数 v1
 
