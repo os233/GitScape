@@ -5,13 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from html import escape
-import json
-import os
 from pathlib import Path
 import re
 from urllib.parse import quote
-from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.error import HTTPError
+
+from .github import OPENER, api
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURED_LIMIT = 6
@@ -30,43 +29,6 @@ class Milestone:
     title: str
     url: str
     date: datetime
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-OPENER = build_opener(NoRedirect())
-
-
-def api(path: str):
-    url = f"https://api.github.com/{path}"
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "GitScape"}
-    token = os.getenv("GITHUB_TOKEN")
-    credentials = [token, None] if token else [None]
-    for auth in credentials:
-        try:
-            req_headers = headers | ({"Authorization": f"Bearer {auth}"} if auth else {})
-            for attempt in range(2):
-                try:
-                    with OPENER.open(Request(url, headers=req_headers), timeout=15) as response:
-                        payload = response.read(8_000_001)
-                    break
-                except HTTPError as error:
-                    if attempt or error.code not in {500, 502, 503, 504}:
-                        raise
-                except (URLError, TimeoutError):
-                    if attempt:
-                        raise
-            break
-        except HTTPError as error:
-            if auth and error.code in {401, 403, 404, 429}:
-                continue
-            raise
-    if len(payload) > 8_000_000:
-        raise ValueError("GitHub response larger than expected")
-    return json.loads(payload)
 
 
 def public_repos(owner: str, rows: list[dict]) -> list[dict]:
@@ -106,7 +68,10 @@ def read_public(owner: str) -> tuple[list[dict], dict]:
         base = f"repos/{owner}/{repo}"
         feeds[repo] = {
             "metadata": metadata,
-            "pulls": api(f"{base}/pulls?state=closed&sort=updated&direction=desc&per_page=40"),
+            # GitHub returns 404 for the pulls endpoint when the feature is disabled.
+            "pulls": [] if metadata.get("has_pull_requests") is False else api(
+                f"{base}/pulls?state=closed&sort=updated&direction=desc&per_page=40"
+            ),
             "releases": api(f"{base}/releases?per_page=20"),
         }
         feeds[repo]["commits"] = read_commits(base, metadata["default_branch"])

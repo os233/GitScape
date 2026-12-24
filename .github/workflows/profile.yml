@@ -6,7 +6,7 @@ on:
         description: Public GitHub login to test
         type: string
         required: true
-        default: octocat
+        default: torvalds
   schedule:
     - cron: '0 21 * * *'
   push:
@@ -70,7 +70,13 @@ jobs:
           root = Path(os.environ["GENERATED"])
           stats = (root / "assets/rank-snapshot.json").read_text()
           user = os.environ["EXPECTED"]
-          assert json.loads(stats)["user"] == user
+          report = json.loads(stats)
+          assert report["user"] == user
+          assert report["metrics_source"] == "graphql"
+          assert type(report["contribs"]) is int and report["contribs"] >= 0
+          assert "未统计" not in (root / "assets/metrics-light.svg").read_text()
+          print(f"GraphQL · {report['metrics_from']} to {report['metrics_to']} · "
+                f"{report['commits']} commit contributions · {report['contribs']} repositories")
           assert f"github.com/users/{user}/contributions" in (root / "README.md").read_text()
           print(f"Verified live account: {user}")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:

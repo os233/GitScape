@@ -71,6 +71,9 @@ def render(config, snapshot):
     selected = config["components"]
     result = {"snapshot.json": serialize(snapshot)}
     fields = {"user": user, "date": snapshot.get("date", ""), "stats_link": "", "footer_text": ""}
+    fields["metrics_description"] = "提交与贡献仓库按近 365 天公开提交搜索结果统计，PR 与 Issue 按此账号创建的公开条目累计。"
+    if snapshot.get("metrics_source") == "graphql":
+        fields["metrics_description"] = "提交、提交仓库、PR 与 Issue 均按 GitHub GraphQL 截至昨天的近 365 天贡献统计。"
     if "metrics" in selected or "activity" in selected:
         add_charts(result, snapshot, selected)
     if "metrics" in selected:

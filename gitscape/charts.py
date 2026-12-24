@@ -81,6 +81,9 @@ def metric_cards(repos: list[dict], stats: dict, mode: str, compact: bool = Fals
     arc = float(stats["ring"]) * 2 * math.pi * 26
     labels = [("获星", "stars"), ("近一年提交", "commits"), ("Pull requests", "prs"),
               ("Issues", "issues"), ("近一年提交仓库", "contribs")]
+    if stats.get("metrics_source") == "graphql":
+        rank_summary += "GitHub GraphQL 近 365 天贡献。"
+        labels[2:4] = [("近一年 PR", "prs"), ("近一年 Issue", "issues")]
     rows = []
     for i, (label, key) in enumerate(labels):
         y = 51 + i*24

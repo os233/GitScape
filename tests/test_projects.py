@@ -124,6 +124,21 @@ class ProjectUpdates(unittest.TestCase):
         self.assertEqual(len(repos), 20)
         self.assertEqual(len(feeds), 12)
 
+    def test_disabled_pulls_skip_only_pulls(self):
+        row = metadata("no-pr", has_pull_requests=False)
+        human = commit("e", "Still maintained", "2026-12-20T00:00:00Z")
+        with patch.object(projects, "api", side_effect=[[row], [], [human]]) as api:
+            _, feeds = projects.read_public("os233")
+        paths = [call.args[0].split("?")[0] for call in api.call_args_list]
+        self.assertEqual(paths[1:], ["repos/os233/no-pr/releases", "repos/os233/no-pr/commits"])
+        self.assertIn("Still maintained", render(feeds)[1])
+
+    def test_unexpected_pulls_404_stops_refresh(self):
+        error = HTTPError("https://api.github.com", 404, "Not found", {}, None)
+        with patch.object(projects, "api", side_effect=[[metadata("normal")], error]):
+            with self.assertRaises(HTTPError):
+                projects.read_public("os233")
+
     def test_empty_repo_conflict_is_creation_not_failure(self):
         row = metadata("empty", created_at="2026-12-22T00:00:00Z")
         empty = HTTPError("https://api.github.com", 409, "Conflict", {}, None)

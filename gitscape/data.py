@@ -1,10 +1,12 @@
 """Collect aggregate public profile inputs and calculate GitScape's index."""
 from dataclasses import asdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
+import os
 from urllib.parse import urlencode
 from urllib.request import Request
 
 from . import charts, projects
+from .github import GitHubError
 
 
 def calendar(user, today):
@@ -53,6 +55,53 @@ def commits(user, start, end):
     return total, {repo for repo, sha in seen}
 
 
+CONTRIBUTIONS = """
+query GitScape($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    login
+    contributionsCollection(from: $from, to: $to) {
+      commits: totalCommitContributions
+      contribs: totalRepositoriesWithContributedCommits
+      prs: totalPullRequestContributions
+      issues: totalIssueContributions
+    }
+  }
+}
+"""
+
+
+def contribution_metrics(user, start, end):
+    variables = {"login": user,
+                 "from": datetime.combine(start, time.min, projects.TZ).isoformat(),
+                 "to": datetime.combine(end, time(23, 59, 59), projects.TZ).isoformat()}
+    response = projects.api("graphql", body={"query": CONTRIBUTIONS, "variables": variables})
+    account = (response.get("data") or {}).get("user")
+    if not account or account["login"].casefold() != user.casefold():
+        raise GitHubError("Missing or mismatched GitHub account")
+    collection = account.get("contributionsCollection")
+    fields = ("commits", "contribs", "prs", "issues")
+    if not collection or any(type(collection.get(k)) is not int or collection[k] < 0 for k in fields):
+        raise GitHubError("Incomplete GitHub contribution totals")
+    return {key: collection[key] for key in fields}
+
+
+def metrics(user, today):
+    start = today - timedelta(days=365)
+    end = today - timedelta(days=1)
+    if os.getenv("GITHUB_TOKEN"):
+        print("Reading 365-day contribution totals from GitHub GraphQL...", flush=True)
+        values = contribution_metrics(user, start, end)
+        source = "graphql"
+    else:
+        print("Counting public commits, PRs and issues via anonymous REST search...", flush=True)
+        count, touched = commits(user, start, end)
+        values = dict(commits=count, contribs=None if touched is None else len(touched))
+        for kind in ("pr", "issue"):
+            values[kind + "s"] = search("issues", f"author:{user} is:{kind}", size=1)["total_count"]
+        source = "rest"
+    return dict(values, metrics_source=source, metrics_from=start.isoformat(), metrics_to=end.isoformat())
+
+
 def collect(user, components=("metrics",)):
     today = datetime.now(projects.TZ).date()
     result = dict(user=user, date=today.isoformat())
@@ -60,12 +109,7 @@ def collect(user, components=("metrics",)):
         print("Reading public contribution calendar...", flush=True)
         result["days"] = calendar(user, today)
     if "metrics" in components:
-        print("Counting public commits, PRs and issues...", flush=True)
-        count, touched = commits(user, today - timedelta(days=365), today - timedelta(days=1))
-        result["commits"] = count
-        result["contribs"] = None if touched is None else len(touched)
-        for kind in ("pr", "issue"):
-            result[kind + "s"] = search("issues", f"author:{user} is:{kind}", size=1)["total_count"]
+        result.update(metrics(user, today))
     if {"projects", "recent", "metrics"}.intersection(components):
         print("Reading repositories and public milestones...", flush=True)
         repos, feeds = projects.read_public(user)
@@ -100,6 +144,9 @@ def score(data, active):
     total = round(sum(item["points"] for item in details.values()), 2)
     grade = next(label for minimum, label in [(90, "S"), (75, "A"), (60, "B"), (40, "C"), (0, "D")]
                  if total >= minimum)
-    return {key: data[key] for key in ("date", "user", "stars", "commits", "contribs", "prs", "issues")} | {
+    fields = ("date", "user", "stars", "commits", "contribs", "prs", "issues")
+    if "metrics_source" in data:
+        fields += ("metrics_source", "metrics_from", "metrics_to")
+    return {key: data[key] for key in fields} | {
         "source": "GitScape v1", "rank": grade, "score": total,
         "ring": round(total / 100, 4), "breakdown": details}

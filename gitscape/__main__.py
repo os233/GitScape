@@ -6,6 +6,7 @@ import tomllib
 from urllib.error import HTTPError, URLError
 
 from . import build, data, projects, settings
+from .github import GitHubError
 
 
 def main():
@@ -55,6 +56,8 @@ def main():
     else:
         try:
             snapshot = data.collect(user, config["components"])
+        except GitHubError as error:
+            parser.error(str(error))
         except HTTPError as error:
             hint = " Check API limits and GITHUB_TOKEN." if error.code in (403, 429) else ""
             parser.error(f"GitHub returned HTTP {error.code} for {user}.{hint}")
