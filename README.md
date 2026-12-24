@@ -8,7 +8,7 @@
 <h1 align="center">GitScape</h1>
 <p align="center">输入 GitHub 用户名，生成带有像素山水、贡献曲线和项目动态的个人主页。</p>
 <p align="center">
-  <a href="#quickstart">本地试用</a> · <a href="#publish">自动发布</a> · <a href="#config">独立配置</a> · <a href="#gallery">组件一览</a> · <a href="#metrics">认证与统计</a> ·
+  <a href="#quickstart">本地试用</a> · <a href="#publish">自动发布</a> · <a href="#updates">自动升级</a> · <a href="#config">独立配置</a> · <a href="#gallery">组件一览</a> · <a href="#metrics">认证与统计</a> ·
   <a href="./profile/README.md">完整示例</a> · <a href="https://github.com/os233/GitScape/actions/workflows/profile.yml">构建记录</a>
 </p>
 
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
+        uses: os233/GitScape@stable
         with:
           # config: .gitscape/profile.toml
           username: ${{ github.repository_owner }}
@@ -115,12 +115,34 @@ jobs:
 
 </details>
 
+<a id="updates"></a>
+### 自动跟进通过检查的版本
+
+[完整工作流](./examples/profile.yml) 默认使用 `os233/GitScape@stable`。已有工作流只要把生成步骤的 `uses` 改成这一行，保留原有的 `with` 和 `env` 即可。个人配置仍放在主页仓库。
+
+```yaml
+uses: os233/GitScape@stable
+```
+
+1. GitScape 的 `main` 收到推送后，[Check GitScape](./.github/workflows/profile.yml) 运行单元测试、离线重建、外部配置检查和在线生成。
+2. 全部通过后，单独的发布任务把 [stable 分支](https://github.com/os233/GitScape/tree/stable) 快进到本次测试的提交。检查失败、拉取请求、定时检查和手动检查都不会移动它。重跑旧提交也不会让版本倒退。
+3. 主页工作流**下次运行时**自动使用新版本。发布 GitScape 不会立即触发其他仓库。需要马上刷新时，在主页仓库的 Actions 中选择 **Run workflow**。
+
+| 版本方式 | 适用情况 |
+| --- | --- |
+| `os233/GitScape@stable` | 信任 GitScape 的后续更新，希望自动跟进已通过检查的版本 |
+| `os233/GitScape@完整提交SHA` | 需要逐版审核、临时回退或复现某次生成时，使用实际的 40 位提交号 |
+
+**查看版本和回退**　在主页工作流的 **Set up job** 中查找 `Download action repository 'os233/GitScape@stable'`，记录实际的 SHA。要回退时，将 `@stable` 暂时换成上次成功的完整 SHA 并运行工作流。恢复自动跟进时再改回 `@stable`。
+
+如果离线校验和正式发布分属两个任务，可以参考[多任务主页工作流](https://github.com/os233/os233/blob/main/.github/workflows/refresh-profile.yml)。第一个任务检出 `stable`，将实际提交号传给发布任务，确保两次使用同一版 GitScape。
+
 ### 集成到已有工作流
 
 以下步骤只生成文件。通过 `steps.profile.outputs.directory` 取得当前运行器上的绝对目录，后续可以自行选择要复制的文件。
 
 ```yaml
-- uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
+- uses: os233/GitScape@stable
   id: profile
   with:
     username: ${{ github.repository_owner }}
@@ -140,12 +162,12 @@ jobs:
 | `pinned_projects` | 可选，用英文逗号分隔最多 6 个仓库名。[置顶与补位规则](#featured) |
 | `live` | 默认 `auto`，提供用户名时在线生成。用 `'true'` 强制刷新，`'false'` 禁止联网。新运行器没有其他用户的快照 |
 
-GitScape 自己的 [Check GitScape](./.github/workflows/profile.yml) 只做测试和预览。发布操作由个人主页仓库控制。
+主页仓库负责提交生成文件。GitScape 的发布任务只更新本仓库的 `stable` 分支。
 
 <a id="config"></a>
 ## 在个人主页仓库维护配置
 
-想改简介、签名或项目图标时，把配置和图标提交到自己的主页仓库。GitScape 负责生成页面，升级组件库时只需更新工作流固定的提交版本。
+想改简介、签名或项目图标时，把配置和图标提交到自己的主页仓库。使用 `@stable` 时，配置和组件库可以分别更新。
 
 1. 将 [examples/custom](./examples/custom) 里的文件复制到主页仓库的 `.gitscape/`。也可以先只创建 `.gitscape/profile.toml`，写一行 `intro = "开源爱好者，喜欢画画。"`。
 2. 在上面的工作流中取消 `config: .gitscape/profile.toml` 这一行的注释，保留 `username`。推送到默认分支后，检查 **Actions → Update my GitHub profile**。
@@ -258,7 +280,7 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 <a id="metrics"></a>
 ## 认证与统计口径
 
-**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。只改 GitScape 仓库不会改变已固定旧提交的主页。
+**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@stable`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。若需固定版本或回退，见[自动升级说明](#updates)。
 
 | 在线生成 `metrics` | 提交与提交仓库 | PR 和 Issue |
 | --- | --- | --- |
@@ -294,6 +316,7 @@ env:
 - **配置或图标找不到**　检查是否已检出主页仓库，`config` 是否从仓库根目录起写。图标放在 TOML 旁边的 `icons/` 下。路径错误或图标缺失会停止生成。
 - **离线提示缺少快照**　首次为新账号生成动态组件需要联网。失败时不会用示例账号替代当前账号，重新运行 `--live` 即可刷新。
 - **显示「未统计」**　请检查是否仍在使用匿名模式、旧版 Action 或旧快照。启用认证后重新在线生成。提交仓库数不参与评分。
+- **主页还在用旧版本**　先确认 GitScape 的 **Update stable after checks** 已成功，再查看主页最近一次运行的 SHA 和触发时间。固定到具体 SHA 的工作流需要切换到 `@stable` 才会自动跟进。
 - **发布步骤没有运行**　确认仓库名与个人登录名相同，且选择了默认分支。工作流写入受保护分支失败时，可先在本地生成，再按仓库规则通过 PR 提交。
 
 <details>

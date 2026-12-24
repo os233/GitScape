@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
+        uses: os233/GitScape@stable
         with:
           # config: .gitscape/profile.toml
           username: ${{ github.repository_owner }}
