@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@6170909422bb1a31c8fa657d30bd14efa35b0ab2
+        uses: os233/GitScape@c188a951534312f05cfa88ef1ea07b98d8fb9aee
         with:
           username: ${{ github.repository_owner }}
         env:
