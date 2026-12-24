@@ -1,0 +1,46 @@
+name: Update my GitHub profile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gitscape-profile
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.repository.name == github.repository_owner && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Build profile
+        id: profile
+        uses: os233/GitScape@6170909422bb1a31c8fa657d30bd14efa35b0ab2
+        with:
+          username: ${{ github.repository_owner }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Publish README and generated images
+        env:
+          GENERATED: ${{ steps.profile.outputs.directory }}
+        run: |
+          test -s "$GENERATED/README.md"
+          cp "$GENERATED/README.md" README.md
+          if [ -d "$GENERATED/assets" ]; then
+            mkdir -p assets
+            cp -R "$GENERATED/assets/." assets/
+            git add -- assets/
+          fi
+          git add -- README.md
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "Profile already up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: update GitScape profile'
+          git push origin "HEAD:$GITHUB_REF_NAME"
