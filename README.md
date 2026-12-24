@@ -8,15 +8,15 @@
 <h1 align="center">GitScape</h1>
 <p align="center">输入 GitHub 用户名，生成带有像素山水、贡献曲线和项目动态的个人主页。</p>
 <p align="center">
-  <a href="#quickstart">本地试用</a> · <a href="#publish">自动发布</a> · <a href="#gallery">组件一览</a> · <a href="#metrics">认证与统计</a> ·
+  <a href="#quickstart">本地试用</a> · <a href="#publish">自动发布</a> · <a href="#config">独立配置</a> · <a href="#gallery">组件一览</a> · <a href="#metrics">认证与统计</a> ·
   <a href="./profile/README.md">完整示例</a> · <a href="https://github.com/os233/GitScape/actions/workflows/profile.yml">构建记录</a>
 </p>
 
 用 Python 3.11+ 标准库生成 Markdown 和独立 SVG。图片随仓库保存，浏览主页时无需访问外部统计服务。可以生成整页，也可以只取一张横幅或一组图表。
 
-[![GitScape 预览，左侧为桌面浅色，右侧为 390px 窄屏深色](./examples/preview.png)](./profile/README.md)
+[![GitScape 预览，左侧为桌面浅色，右侧为 390px 窄屏深色](./examples/preview.png)](https://github.com/os233/os233)
 
-上图来自内置 `os233` 快照。签名、技术卡片、笔记链接和项目别名是这个账号的可选配置。换成你的用户名后，默认显示你的账号、公开数据和项目，不会沿用示例作者的资料。
+上图展示 [os233 的实际主页](https://github.com/os233)，配置和项目图标由[主页仓库](https://github.com/os233/os233/tree/main/.gitscape)维护。内置的 [octocat 示例](./profile/README.md) 展示只填用户名的效果。
 
 <a id="quickstart"></a>
 ## 本地试用
@@ -31,7 +31,7 @@ python -m gitscape --user octocat
 
 命令结束时会打印预览文件的完整路径。双击 `output/user-octocat/preview.html` 即可查看，目录名会跟随登录名变化。macOS 和 Linux 如果只有 `python3`，请用它替换命令里的 `python`。
 
-也可以只修改 [profile.toml](./profile.toml) 的第一项 `user = "octocat"`，然后运行 `python -m gitscape`。个人资料写在 `[profiles.os233]` 上方即可，也可以把整个文件简化成这一行。不同用户使用各自的输出目录。
+也可以把 [profile.toml](./profile.toml) 里的 `octocat` 换成你的登录名，再运行 `python -m gitscape`。有独立主页仓库时，推荐[在主页仓库维护配置](#config)。
 
 | 想做什么 | 在仓库根目录执行 |
 | --- | --- |
@@ -43,7 +43,7 @@ python -m gitscape --user octocat
 | 置顶两个项目，其余自动补位 | `python -m gitscape --user octocat --pinned-projects Hello-World,Spoon-Knife --live` |
 | 自选技术卡片 | `python -m gitscape --user octocat --components banner,skills --skills python,kotlin` |
 
-使用 `--components`、`--skills` 或 `--pinned-projects` 时，输出目录名带有组合后缀，以终端打印的路径为准。发布整页只需复制生成目录下的 `README.md` 和存在的 `assets/`。本地预览和缓存文件 `preview.html`、`snapshot.json` 无需上传。
+使用 `--config`、`--components`、`--skills` 或 `--pinned-projects` 时，输出目录名带有组合后缀，以终端打印的路径为准。发布整页只需复制生成目录下的 `README.md` 和存在的 `assets/`。本地预览和缓存文件 `preview.html`、`snapshot.json` 无需上传。
 
 <a id="publish"></a>
 ## 用 GitHub Actions 自动发布
@@ -52,7 +52,7 @@ python -m gitscape --user octocat
 
 1. 创建或打开自己的同名公开仓库，例如 `octocat/octocat`。参考 [GitHub 个人主页 README 说明](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme)。
 2. 将 [完整工作流](./examples/profile.yml) 复制到该仓库的 `.github/workflows/gitscape.yml`，提交到默认分支。无需复制 GitScape 的 Python 源码。
-3. 在该仓库的 **Actions → Update my GitHub profile → Run workflow** 选择默认分支并运行。成功后，检查根目录的 README 和个人主页。
+3. 提交工作流后，在 **Actions → Update my GitHub profile** 查看结果。也可用 **Run workflow** 选择默认分支并手动刷新。成功后，检查根目录的 README 和个人主页。
 4. 后续每天 UTC 21:17（北京时间次日 05:17）定时刷新。只有内容发生变化才会提交。示例使用内置 `GITHUB_TOKEN`，要求仓库允许工作流写入内容及直接推送默认分支。
 
 <details>
@@ -62,6 +62,11 @@ python -m gitscape --user octocat
 name: Update my GitHub profile
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.gitscape/profile.toml'
+      - '.gitscape/icons/**'
+      - '.github/workflows/gitscape.yml'
   schedule:
     - cron: '17 21 * * *'
 
@@ -81,8 +86,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf
+        uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
         with:
+          # config: .gitscape/profile.toml
           username: ${{ github.repository_owner }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -114,7 +120,7 @@ jobs:
 以下步骤只生成文件。通过 `steps.profile.outputs.directory` 取得当前运行器上的绝对目录，后续可以自行选择要复制的文件。
 
 ```yaml
-- uses: os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf
+- uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
   id: profile
   with:
     username: ${{ github.repository_owner }}
@@ -127,13 +133,77 @@ jobs:
 
 | Action 输入 | 用法 |
 | --- | --- |
-| `username` | 填登录名，或使用上面的仓库所有者表达式。省略时使用 Action 自带的 profile.toml |
+| `username` | 填登录名，或使用上面的仓库所有者表达式。省略时读取配置中的 `user` |
+| `config` | 可选，先用 `actions/checkout` 检出主页仓库，再传相对仓库根目录的 TOML 路径，例如 `.gitscape/profile.toml` |
 | `components` | 可选，按逗号分隔，顺序决定布局。不填则使用账号的默认组合 |
 | `skills` | 可选，按逗号分隔的技术卡片名。显式选组件时要把 `skills` 加入组件列表 |
 | `pinned_projects` | 可选，用英文逗号分隔最多 6 个仓库名。[置顶与补位规则](#featured) |
 | `live` | 默认 `auto`，提供用户名时在线生成。用 `'true'` 强制刷新，`'false'` 禁止联网。新运行器没有其他用户的快照 |
 
-远程 Action 使用所固定版本的配置。需要自定义简介、项目别名或链接时，可在自己的 GitScape 副本修改 `profile.toml`，检出副本后用 `uses: ./` 运行。GitScape 自己的 [Check GitScape](./.github/workflows/profile.yml) 仅做检查和摘要，不向任何个人主页推送。
+GitScape 自己的 [Check GitScape](./.github/workflows/profile.yml) 只做测试和预览。发布操作由个人主页仓库控制。
+
+<a id="config"></a>
+## 在个人主页仓库维护配置
+
+想改简介、签名或项目图标时，把配置和图标提交到自己的主页仓库。GitScape 负责生成页面，升级组件库时只需更新工作流固定的提交版本。
+
+1. 将 [examples/custom](./examples/custom) 里的文件复制到主页仓库的 `.gitscape/`。也可以先只创建 `.gitscape/profile.toml`，写一行 `intro = "开源爱好者，喜欢画画。"`。
+2. 在上面的工作流中取消 `config: .gitscape/profile.toml` 这一行的注释，保留 `username`。推送到默认分支后，检查 **Actions → Update my GitHub profile**。
+3. 今后只编辑 `.gitscape/` 里的源文件。示例工作流监听配置与图标的变更，自动提交的 README 和图片不会触发下一轮。
+
+```text
+你的用户名/
+├── .github/workflows/gitscape.yml
+├── .gitscape/
+│   ├── profile.toml
+│   └── icons/
+│       └── Hello-World.svg
+├── README.md                 # 自动生成
+└── assets/                   # 自动生成的发布资源
+```
+
+以下配置与[可复制示例](./examples/custom/profile.toml)一致。把 `octocat` 和项目名改为自己的。暂时没有 SVG 时，删掉 `project_icons` 这一行即可。
+
+```toml
+user = "octocat"
+components = ["banner", "signature", "intro", "skills", "projects", "activity", "metrics", "recent", "footer"]
+intro = "写程序，也画小图标。"
+signature_lines = ["Hello, GitHub!", "Learning by building.", "One step at a time."]
+link_title = "我的博客 ↗"
+link_url = "https://example.org/"
+skills = ["python", "javascript", "kotlin", "githubactions"]
+pinned_projects = ["Hello-World", "Spoon-Knife"]
+project_icons = ["Hello-World"]
+footer_text = "See you on GitHub."
+
+[names]
+Hello-World = "Hello World"
+
+[captions]
+Hello-World = "我的第一个项目"
+```
+
+| 要调整的内容 | 配置方法 |
+| --- | --- |
+| 账号与布局 | `username` 或 `--user` 覆盖文件里的 `user`。已传入用户名时可省略 `user`。组件按 `components` 顺序排列 |
+| 简介与链接 | `intro` 显示在主页上方。链接使用 `link_title` 和 HTTPS 地址 `link_url` |
+| 打字签名 | 在 `components` 中加入 `signature`。可选的 `signature_lines` 为三句可打印的 ASCII 文本，每句 1 到 29 个字符。减少动态效果时显示第一句 |
+| 技术卡片 | `skills` 使用 [art/skills](./art/skills) 中的文件名，省略 `.svg` |
+| 项目名称和简介 | 在 `[names]` 和 `[captions]` 下用原始仓库名作键。含点号的名称加引号，例如 `"octocat.github.io" = "博客"` |
+| 项目图标 | 把独立的 SVG 文件放进配置旁的 `icons/`，在 `project_icons` 列出仓库名。文件名大小写须与仓库一致，避免和技术卡片同名 |
+
+**配置与覆盖规则**　指定 `config` 后只读取这份 TOML。命令行或 Action 显式输入优先，其次是文件顶层，再其次是 `[profiles.小写登录名]` 中对应账号的配置，最后采用组件默认值。列表整项覆盖。多人共用仓库时，账号专属的子表也需带前缀，例如 `[profiles.octocat.captions]`。可参考[实际主页配置](https://github.com/os233/os233/blob/main/.gitscape/profile.toml)。
+
+**本地预览**　在 GitScape 根目录执行以下命令。第二条假设两个仓库在同一目录下。
+
+```sh
+python -m gitscape --config examples/custom/profile.toml --offline
+python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --live
+```
+
+外部配置输出到 `output/user-登录名--configured/`，显式选组件时目录名会继续加后缀。第二次可将 `--live` 换成 `--offline` 复用快照。只有内置的 `octocat` 示例可在首次运行时离线生成动态组件。
+
+**从旧版迁移**　把原配置复制到主页仓库的 `.gitscape/profile.toml`，将引用的 `art/icons/*.svg` 复制到 `.gitscape/icons/`。更新工作流的 `uses` 和 `config`，移除与 TOML 重复的 `components`、`skills` 和 `pinned_projects` 输入。配置文件会随公开仓库发布，令牌只放在 Actions 的环境变量或 Secrets 中。
 
 <a id="gallery"></a>
 ## 组件一览
@@ -151,55 +221,25 @@ jobs:
 | `footer` | 像素山脊与可选文案 | 本地 |
 
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./profile/assets/signature-static.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/assets/signature-dark.svg">
-    <img width="360" alt="动态签名预览" src="./profile/assets/signature-light.svg">
-  </picture>
-</p>
-<p align="center">
-  <img src="./profile/assets/icons/python.svg" width="148" alt="Python">
-  <img src="./profile/assets/icons/javascript.svg" width="148" alt="JavaScript">
-  <img src="./profile/assets/icons/kotlin.svg" width="148" alt="Kotlin">
-  <img src="./profile/assets/icons/githubactions.svg" width="148" alt="GitHub Actions">
+  <img src="./art/skills/python.svg" width="148" alt="Python">
+  <img src="./art/skills/javascript.svg" width="148" alt="JavaScript">
+  <img src="./art/skills/kotlin.svg" width="148" alt="Kotlin">
+  <img src="./art/skills/githubactions.svg" width="148" alt="GitHub Actions">
 </p>
 
 <a id="featured"></a>
 ### 精选项目与自动补位
 
-[![精选项目的浅色和深色预览，GitScape 与 HuanMeow 置顶，其余四项自动补位](./examples/projects.png)](./profile/README.md#精选项目)
+[![精选项目的浅色和深色预览，GitScape 与 HuanMeow 置顶，其余四项自动补位](./examples/projects.png)](https://github.com/os233/os233#精选项目)
 
-只想自动展示最近更新的项目，保留默认配置即可。要固定顺序，在工作流生成步骤的 `with` 中加入 `pinned_projects: Hello-World,Spoon-Knife`，或在本地按下方 TOML 示例配置。命令行和 Action 的显式列表会覆盖文件里的置顶顺序。
+只想自动展示最近更新的项目，保留默认配置即可。要固定顺序，在工作流生成步骤的 `with` 中加入 `pinned_projects: Hello-World,Spoon-Knife`，或在[独立配置](#config)中设置 `pinned_projects`。命令行和 Action 的显式列表会覆盖文件里的置顶顺序。
 
 - 只填仓库名，省略用户名和 URL。按填写顺序展示，匹配时忽略大小写。重复名称或超过 6 项会在联网前报错。
 - 仅展示自己的公开仓库。不存在、私有、已归档、Fork 和同名主页仓库都会跳过，不占位置。
 - 有效置顶项目先入选，空位按最新有效动态补齐，最后才选没有动态的仓库。合格项目不足 6 个时按实际数量显示。最近动态独立按时间倒序排列。
 - 离线生成只能从已有快照中选择项目。新置顶的仓库没出现时，带上相同的置顶参数运行一次 `--live`。
 
-图标和简介按账号配置。示例里的 11 个仓库都配有本地像素图标和中文简介。未配置图标的仓库显示文字链接，未配置简介时使用仓库描述。
-
-### 自定义组合
-
-下面是一份可独立使用的 `profile.toml`。数组顺序就是展示顺序。去掉不想显示的组件即可。
-
-```toml
-user = "octocat"
-components = ["banner", "intro", "skills", "projects", "activity", "footer"]
-intro = "写程序，也画小图标。"
-link_title = "我的博客 ↗"
-link_url = "https://example.org/"
-skills = ["python", "javascript", "kotlin", "githubactions"]
-pinned_projects = ["Hello-World", "Spoon-Knife"]
-footer_text = "See you on GitHub."
-
-[names]
-Hello-World = "Hello World"
-
-[captions]
-Hello-World = "我的第一个项目"
-```
-
-只想给某个账号应用配置时，把选项放在 `[profiles.小写登录名]` 表下，子表也要加此前缀。项目图标可以放入 `art/icons/仓库名.svg`，并在对应账号的配置中加入 `project_icons = ["仓库名"]`。技术卡片来自 `art/skills/`，名称使用 SVG 文件名去掉扩展名后的部分。
+图标和简介按账号配置。上图的项目使用主页仓库提供的像素图标和中文简介。未配置图标的仓库显示文字链接，未配置简介时使用仓库描述。
 
 <a id="embed"></a>
 ### 单独引用组件
@@ -218,7 +258,7 @@ Hello-World = "我的第一个项目"
 <a id="metrics"></a>
 ## 认证与统计口径
 
-**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。只改 GitScape 仓库不会改变已固定旧提交的主页。
+**在 Actions 中使用上面的示例即可启用 GraphQL，无需另建 PAT。** 从旧版升级时，请把工作流的 `uses` 更新为 `os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba`，保留生成步骤的 `GITHUB_TOKEN` 环境变量。只改 GitScape 仓库不会改变已固定旧提交的主页。
 
 | 在线生成 `metrics` | 提交与提交仓库 | PR 和 Issue |
 | --- | --- | --- |
@@ -251,6 +291,7 @@ env:
 
 - **遇到限流**　GitScape 分开检查 REST、搜索和 GraphQL 的剩余配额。收到限流响应时按 `Retry-After` 和重置时间等待，没有指示时等 60 秒。每次 API 请求至多重试一次，单次等待超过 120 秒就停止本轮，保留已有文件。参见 [REST 限流](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) 和 [GraphQL 限流](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api)。
 - **认证失败或 GraphQL 返回部分数据**　检查登录名、令牌是否过期和访问权限。程序会停止更新，避免自动切换统计口径。如需匿名模式，请移除生成步骤的令牌后重新运行。
+- **配置或图标找不到**　检查是否已检出主页仓库，`config` 是否从仓库根目录起写。图标放在 TOML 旁边的 `icons/` 下。路径错误或图标缺失会停止生成。
 - **离线提示缺少快照**　首次为新账号生成动态组件需要联网。失败时不会用示例账号替代当前账号，重新运行 `--live` 即可刷新。
 - **显示「未统计」**　请检查是否仍在使用匿名模式、旧版 Action 或旧快照。启用认证后重新在线生成。提交仓库数不参与评分。
 - **发布步骤没有运行**　确认仓库名与个人登录名相同，且选择了默认分支。工作流写入受保护分支失败时，可先在本地生成，再按仓库规则通过 PR 提交。

@@ -1,6 +1,11 @@
 name: Update my GitHub profile
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.gitscape/profile.toml'
+      - '.gitscape/icons/**'
+      - '.github/workflows/gitscape.yml'
   schedule:
     - cron: '17 21 * * *'
 
@@ -20,8 +25,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Build profile
         id: profile
-        uses: os233/GitScape@f41cc6ee6ad0f7e5b73ed49a708420fb204c5bdf
+        uses: os233/GitScape@e040f5d090a9371459b92f75cbd86386ab3220ba
         with:
+          # config: .gitscape/profile.toml
           username: ${{ github.repository_owner }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
