@@ -2,6 +2,8 @@
 import re
 from pathlib import Path
 
+from .projects import FEATURED_LIMIT, REPO_NAME
+
 USER = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?")
 ART = Path(__file__).resolve().parents[1] / "art"
 COMPONENTS = ("banner", "signature", "intro", "skills", "activity", "metrics", "projects", "recent", "footer")
@@ -13,7 +15,7 @@ def resolve(raw):
     if not isinstance(user, str) or not USER.fullmatch(user) or "--" in user:
         raise ValueError("Invalid GitHub username")
     # The bundled example belongs to one account. Never reuse it for another login.
-    config = {"names": {}, "captions": {}, "project_icons": [], "skills": []}
+    config = {"names": {}, "captions": {}, "project_icons": [], "skills": [], "pinned_projects": []}
     config.update(raw.get("profiles", {}).get(user.lower(), {}))
     config.update({k: v for k, v in raw.items() if k != "profiles"})
     if "components" not in config:
@@ -28,6 +30,13 @@ def resolve(raw):
             raise ValueError(f"Invalid {key}. Choose from {', '.join(sorted(allowed))}")
         if len(items) != len(set(items)):
             raise ValueError(f"Duplicate entries in {key}")
+    pins = config["pinned_projects"]
+    if not isinstance(pins, list) or len(pins) > FEATURED_LIMIT or any(
+        not isinstance(name, str) or not REPO_NAME.fullmatch(name) or name in {".", ".."} for name in pins
+    ):
+        raise ValueError(f"Invalid pinned_projects. Choose up to {FEATURED_LIMIT} repository names without owners")
+    if len(set(map(str.casefold, pins))) != len(pins):
+        raise ValueError("Duplicate entries in pinned_projects")
     if not config["components"]:
         raise ValueError("Choose at least one component")
     if "skills" in config["components"] and not config["skills"]:

@@ -41,7 +41,7 @@ class Metrics(unittest.TestCase):
                 patch.object(data, "search", side_effect=AssertionError("REST search")), \
                 patch.object(github.OPENER, "open", return_value=response(aggregate())) as op:
             result = data.collect("example")
-        repos.assert_called_once_with("example")
+        repos.assert_called_once_with("example", pinned_projects=())
         op.assert_called_once()
         req = op.call_args.args[0]
         self.assertEqual(req.full_url, "https://api.github.com/graphql")
@@ -85,7 +85,8 @@ class Metrics(unittest.TestCase):
 
     def test_authenticated_chart_and_legacy_snapshot(self):
         config = {"user": self.example["user"]}
-        legacy = build.render(config, self.example)
+        legacy_data = {k: v for k, v in self.example.items() if not k.startswith("metrics_")}
+        legacy = build.render(config, legacy_data)
         self.assertIn("公开提交搜索", legacy["README.md"])
         self.assertNotIn("metrics_source", json.loads(legacy["assets/rank-snapshot.json"]))
         updated = self.example | TOTALS | dict(metrics_source="graphql",

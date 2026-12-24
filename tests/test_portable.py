@@ -30,6 +30,17 @@ class PortableProfile(unittest.TestCase):
         self.assertIn("New &amp; &lt;mine&gt;", files["README.md"])
         self.assertIn("未统计", files["assets/metrics-dark.svg"])
 
+    def test_example_features_have_local_icons_and_chinese_captions(self):
+        account = settings.resolve(self.raw | {"user": self.example["user"]})
+        files = build.render(account, self.example)
+        nav = files["README.md"].split("精选项目</h2>")[1].split("<details>")[0]
+        self.assertEqual(nav.count("assets/icons/"), 6)
+        self.assertEqual(nav.count("<sub>置顶</sub>"), 2)
+        for row in self.example["projects"]:
+            name = row["name"]
+            self.assertIn(f"assets/icons/{name}.svg", files)
+            self.assertRegex(account["captions"][name], "[一-鿿]")
+
     def test_single_components_render_independently(self):
         for name in settings.COMPONENTS:
             with self.subTest(component=name):
@@ -59,6 +70,12 @@ class PortableProfile(unittest.TestCase):
             with self.assertRaises(ValueError):
                 settings.resolve({"user": "new-owner", **options})
 
+    def test_pins_are_account_scoped_and_validated(self):
+        self.assertEqual(settings.resolve(self.raw | {"user": "new-owner"})["pinned_projects"], [])
+        for pins in ("repo", [42], ["../other"], ["."], [".."], [""], ["foo", "Foo"], list("abcdefg")):
+            with self.subTest(pins=pins), self.assertRaisesRegex(ValueError, "pinned_projects"):
+                settings.resolve({"user": "new-owner", "pinned_projects": pins})
+
     def test_cli_first_fetch_cache_action_output_and_mismatch(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -71,7 +88,8 @@ class PortableProfile(unittest.TestCase):
                     patch.dict(os.environ, GITHUB_OUTPUT=str(report)), contextlib.redirect_stdout(io.StringIO()):
                 with patch("sys.argv", ["gitscape"]):
                     output = main()
-                fetch.assert_called_once_with("new-owner", settings.resolve({"user": "new-owner"})["components"])
+                fetch.assert_called_once_with("new-owner", settings.resolve({"user": "new-owner"})["components"],
+                                              pinned_projects=[])
                 self.assertEqual(report.read_text(encoding="utf-8").strip(), f"directory={output}")
                 self.assertEqual(json.loads(demo.read_text(encoding="utf-8")), self.example)
                 with patch("sys.argv", ["gitscape", "--user", "new-owner", "--offline"]):
@@ -87,6 +105,9 @@ class PortableProfile(unittest.TestCase):
                     self.assertTrue((cards / "assets/icons/python.svg").exists())
                     self.assertFalse((cards / "assets/icons/kotlin.svg").exists())
                 fetch.assert_called_once()
+                with patch("sys.argv", ["gitscape", "--pinned-projects", "Demo, my-repo", "--live"]):
+                    self.assertNotEqual(main(), output)
+                self.assertEqual(fetch.call_args.kwargs["pinned_projects"], ["Demo", "my-repo"])
 
     def test_activity_does_not_query_search_or_repositories(self):
         with patch.object(data, "calendar", return_value=self.sample["days"]), \

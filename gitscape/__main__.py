@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--user", "--username", help="Override the login in profile.toml")
     parser.add_argument("--components", help="Comma-separated components, in display order")
     parser.add_argument("--skills", help="Comma-separated technology cards")
+    parser.add_argument("--pinned-projects", help="Comma-separated repository names in featured order")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true", help="Refresh public data from GitHub")
     mode.add_argument("--offline", action="store_true", help="Require a matching local snapshot")
@@ -26,6 +27,8 @@ def main():
         raw["components"] = [key.strip() for key in args.components.split(",")]
     if args.skills is not None:
         raw["skills"] = [key.strip() for key in args.skills.split(",")]
+    if args.pinned_projects is not None:
+        raw["pinned_projects"] = [key.strip() for key in args.pinned_projects.split(",")] if args.pinned_projects else []
     try:
         config = settings.resolve(raw)
     except ValueError as error:
@@ -34,7 +37,7 @@ def main():
     demo = root / "profile"
     example = json.loads((demo / "snapshot.json").read_text(encoding="utf-8"))
     # Never replace the tracked demo with another user's data or a partial build.
-    custom = args.components is not None or args.skills is not None
+    custom = any(value is not None for value in (args.components, args.skills, args.pinned_projects))
     bundled = user == example["user"] and args.user is None and not custom
     target = demo if bundled else root / "output" / f"user-{user}"
     cache = target / "snapshot.json"
@@ -42,6 +45,8 @@ def main():
         suffix = "-".join(config["components"])
         if "skills" in config["components"]:
             suffix += "--" + "-".join(config["skills"])
+        if args.pinned_projects is not None:
+            suffix += "--pinned"
         target = root / "output" / f"user-{user}--{suffix}"
         if (target / "snapshot.json").exists():
             cache = target / "snapshot.json"
@@ -55,7 +60,7 @@ def main():
             parser.error(f"No offline data for {user}. Run with --live first.")
     else:
         try:
-            snapshot = data.collect(user, config["components"])
+            snapshot = data.collect(user, config["components"], pinned_projects=config["pinned_projects"])
         except GitHubError as error:
             parser.error(str(error))
         except HTTPError as error:

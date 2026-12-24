@@ -13,6 +13,10 @@ inputs:
     description: Optional comma-separated technology cards
     required: false
     default: ''
+  pinned_projects:
+    description: Up to six comma-separated repository names in featured order
+    required: false
+    default: ''
   live:
     description: Use true to refresh, false for offline only or auto for username-based selection
     required: false
@@ -29,6 +33,7 @@ runs:
       env:
         LIVE: ${{ inputs.live }}
         USERNAME_INPUT: ${{ inputs.username }}
+        PINS_INPUT: ${{ inputs.pinned_projects }}
         SKILLS_INPUT: ${{ inputs.skills }}
         COMPONENTS_INPUT: ${{ inputs.components }}
       run: |
@@ -37,6 +42,7 @@ runs:
         if [[ -n "$USERNAME_INPUT" ]]; then args+=("--user=$USERNAME_INPUT"); fi
         if [[ -n "$COMPONENTS_INPUT" ]]; then args+=("--components=$COMPONENTS_INPUT"); fi
         if [[ -n "$SKILLS_INPUT" ]]; then args+=("--skills=$SKILLS_INPUT"); fi
+        if [[ -n "$PINS_INPUT" ]]; then args+=("--pinned-projects=$PINS_INPUT"); fi
         case "$LIVE" in
           true) args+=(--live) ;;
           false) args+=(--offline) ;;

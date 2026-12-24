@@ -50,7 +50,14 @@ def public_repos(owner: str, rows: list[dict]) -> list[dict]:
         row["name"].casefold()), reverse=True)
 
 
-def read_public(owner: str) -> tuple[list[dict], dict]:
+def split_pins(names, pinned_projects):
+    """Match configured pins against eligible names, preserving GitHub's spelling."""
+    available = {name.casefold(): name for name in names}
+    pinned = [available.pop(key) for key in map(str.casefold, pinned_projects) if key in available]
+    return pinned, list(available.values())
+
+
+def read_public(owner: str, *, pinned_projects=()) -> tuple[list[dict], dict]:
     rows = []
     page = 1
     while True:
@@ -63,8 +70,10 @@ def read_public(owner: str) -> tuple[list[dict], dict]:
         page += 1
     feeds = {}
     repos = public_repos(owner, rows)
-    for metadata in repos[:CANDIDATE_LIMIT]:
-        repo = metadata["name"]
+    by_name = {row["name"]: row for row in repos}
+    pinned, others = split_pins(by_name, pinned_projects)
+    for repo in (pinned + others)[:CANDIDATE_LIMIT]:
+        metadata = by_name[repo]
         base = f"repos/{owner}/{repo}"
         feeds[repo] = {
             "metadata": metadata,
@@ -195,14 +204,17 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
     items = sorted((event for event in results.values() if event), key=lambda e: (
         e.date, e.repo.casefold()), reverse=True)
     order = [event.repo for event in items] + [name for name in names if results[name] is None]
+    pinned, others = split_pins(order, config.get("pinned_projects", ()))
     links = []
-    for repo in order[:FEATURED_LIMIT]:
+    for repo in (pinned + others)[:FEATURED_LIMIT]:
         meta = by_name[repo]
         name = escape(config["names"].get(repo, repo))
         link = ""
         if repo in config["project_icons"]:
-            link = f'<img src="./assets/icons/{escape(repo)}.svg" width="18" alt="">&nbsp;'
+            link = f'<img src="./assets/icons/{escape(repo)}.svg" width="22" alt="">&nbsp;'
         link += f'<strong><a href="https://github.com/{owner}/{escape(repo)}">{name}</a></strong>'
+        if repo in pinned:
+            link += ' <sub>置顶</sub>'
         if results[repo]:
             link += f' <sub>{results[repo].date:%m/%d}</sub>'
         release = meta["release"]

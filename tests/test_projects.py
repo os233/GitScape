@@ -124,6 +124,35 @@ class ProjectUpdates(unittest.TestCase):
         self.assertEqual(len(repos), 20)
         self.assertEqual(len(feeds), 12)
 
+    def test_pins_reserve_slots_only_for_eligible_repos(self):
+        rows = [metadata(f"repo-{i:02}", pushed_at=f"2026-12-{i:02}T00:00:00Z") for i in range(1, 15)]
+        rows.extend([metadata("private", private=True), metadata("archived", archived=True),
+                     metadata("fork", fork=True), metadata("os233")])
+        pins = ["missing", "private", "fork", "archived", "os233", "Repo-01"]
+        with patch.object(projects, "api", side_effect=[rows] + [[]] * 36) as api:
+            repos, feeds = projects.read_public("os233", pinned_projects=pins)
+        self.assertEqual(len(repos), 14)
+        self.assertEqual(set(feeds), {"repo-01"} | {f"repo-{i:02}" for i in range(4, 15)})
+        self.assertEqual(api.call_count, 37)
+
+    def test_featured_pins_fill_gaps_without_reordering_recent(self):
+        feeds = fixture()
+        for i in range(5):
+            feeds[f"new-{i}"] = dict(metadata=metadata(f"new-{i}", created_at=f"2026-12-2{i}T00:00:00Z"),
+                                     pulls=[], releases=[], commits=[])
+        feeds["quiet"] = dict(metadata=metadata("quiet"), pulls=[], releases=[], commits=[])
+        records = projects.digest("os233", feeds)
+        config = CONFIG | {"pinned_projects": ["quiet", "missing", "waterreminder", "new-3"]}
+        nav, recent = projects.render(config, records)
+        self.assertEqual(recent, render(feeds)[1])
+        self.assertEqual(nav.count("置顶"), 3)
+        self.assertEqual(nav.count("<strong>"), 6)
+        order = ["quiet", "WaterReminder", "new-3", "new-4", "new-2", "new-1"]
+        positions = [nav.index(f"/os233/{name}\"") for name in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("new-0", nav)
+        self.assertNotIn("missing", nav)
+
     def test_disabled_pulls_skip_only_pulls(self):
         row = metadata("no-pr", has_pull_requests=False)
         human = commit("e", "Still maintained", "2026-12-20T00:00:00Z")

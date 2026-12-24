@@ -102,7 +102,7 @@ def metrics(user, today):
     return dict(values, metrics_source=source, metrics_from=start.isoformat(), metrics_to=end.isoformat())
 
 
-def collect(user, components=("metrics",)):
+def collect(user, components=("metrics",), *, pinned_projects=()):
     today = datetime.now(projects.TZ).date()
     result = dict(user=user, date=today.isoformat())
     if "activity" in components or "metrics" in components:
@@ -112,7 +112,7 @@ def collect(user, components=("metrics",)):
         result.update(metrics(user, today))
     if {"projects", "recent", "metrics"}.intersection(components):
         print("Reading repositories and public milestones...", flush=True)
-        repos, feeds = projects.read_public(user)
+        repos, feeds = projects.read_public(user, pinned_projects=pinned_projects)
         records = projects.digest(user, feeds)
         for row in records:
             for key in ("event", "release"):

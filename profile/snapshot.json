@@ -1,8 +1,7 @@
 {
   "user": "os233",
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "days": {
-    "2026-10-29": 0,
     "2026-10-30": 0,
     "2026-10-31": 0,
     "2026-11-01": 0,
@@ -57,24 +56,29 @@
     "2026-12-20": 2,
     "2026-12-21": 16,
     "2026-12-22": 31,
-    "2026-12-23": 35
+    "2026-12-23": 35,
+    "2026-12-24": 6
   },
-  "commits": 329,
-  "contribs": 15,
+  "metrics_source": "graphql",
+  "metrics_from": "2025-12-25",
+  "metrics_to": "2026-12-24",
+  "commits": 455,
+  "contribs": 16,
   "prs": 60,
   "issues": 5,
-  "stars": 14,
-  "languages": [
-    "Python",
-    "JavaScript",
-    "Python",
-    "Python",
-    "Python",
-    "Kotlin",
-    "TypeScript",
-    "Python"
-  ],
   "projects": [
+    {
+      "name": "GitScape",
+      "language": "Python",
+      "description": "用 Python 标准库生成 GitHub 个人主页，内置像素山水主题、贡献趋势、开发统计和项目动态。",
+      "event": {
+        "repo": "GitScape",
+        "title": "更新认证采集示例与统计口径、配额及 PAT 说明",
+        "url": "https://github.com/os233/GitScape/commit/0fc3840fd4a3b8cf9e59e4ab125c0f4bd1f54235",
+        "date": "2026-12-25T05:49:26+08:00"
+      },
+      "release": null
+    },
     {
       "name": "HuanMeow",
       "language": "Python",
@@ -84,6 +88,35 @@
         "title": "大厅点击前复核任务与会话，拒绝冲突窗口归属",
         "url": "https://github.com/os233/HuanMeow/commit/abc464e2b95e1cf60fdf7f7b70eeea4a6ff77437",
         "date": "2026-12-24T02:27:26+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "ok-nte-trackless-realm",
+      "language": null,
+      "description": "异环 ok-nte 独立插件：自动轨外之境",
+      "event": {
+        "repo": "ok-nte-trackless-realm",
+        "title": "校正导入确认顺序并补充手动安装转在线更新步骤",
+        "url": "https://github.com/os233/ok-nte-trackless-realm/commit/21de9f7b44ed7322ae71041b2e6a3ad5a91b44b5",
+        "date": "2026-12-24T20:36:21+08:00"
+      },
+      "release": {
+        "repo": "ok-nte-trackless-realm",
+        "title": "发布 v1.0.7",
+        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.7",
+        "date": "2026-12-24T20:34:34+08:00"
+      }
+    },
+    {
+      "name": "ok-nte-rotation-skills",
+      "language": "Python",
+      "description": "External rotation authoring and Trackless Realm benchmark skills for ok-nte",
+      "event": {
+        "repo": "ok-nte-rotation-skills",
+        "title": "补充轨外之境插件仓库链接",
+        "url": "https://github.com/os233/ok-nte-rotation-skills/commit/020d0005509bdc6bece1fa8ade68b3b44b53e7e2",
+        "date": "2026-12-23T07:42:40+08:00"
       },
       "release": null
     },
@@ -114,35 +147,6 @@
         "title": "预发布 v0.1.0",
         "url": "https://github.com/os233/ok-pp/releases/tag/v0.1.0",
         "date": "2026-12-09T22:13:55+08:00"
-      }
-    },
-    {
-      "name": "ok-nte-rotation-skills",
-      "language": "Python",
-      "description": "External rotation authoring and Trackless Realm benchmark skills for ok-nte",
-      "event": {
-        "repo": "ok-nte-rotation-skills",
-        "title": "补充轨外之境插件仓库链接",
-        "url": "https://github.com/os233/ok-nte-rotation-skills/commit/020d0005509bdc6bece1fa8ade68b3b44b53e7e2",
-        "date": "2026-12-23T07:42:40+08:00"
-      },
-      "release": null
-    },
-    {
-      "name": "ok-nte-trackless-realm",
-      "language": null,
-      "description": "异环 ok-nte 独立插件：自动轨外之境",
-      "event": {
-        "repo": "ok-nte-trackless-realm",
-        "title": "发布 v1.0.1",
-        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.1",
-        "date": "2026-12-23T07:40:58+08:00"
-      },
-      "release": {
-        "repo": "ok-nte-trackless-realm",
-        "title": "发布 v1.0.1",
-        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.1",
-        "date": "2026-12-23T07:40:58+08:00"
       }
     },
     {
@@ -210,5 +214,17 @@
       },
       "release": null
     }
+  ],
+  "stars": 14,
+  "languages": [
+    "Python",
+    "Python",
+    "JavaScript",
+    "Python",
+    "Python",
+    "Python",
+    "Kotlin",
+    "TypeScript",
+    "Python"
   ]
 }
