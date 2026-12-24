@@ -1,5 +1,5 @@
 {
-  "user": "os233",
+  "user": "octocat",
   "date": "2026-12-25",
   "days": {
     "2026-10-30": 0,
@@ -36,195 +36,118 @@
     "2026-11-30": 0,
     "2026-12-01": 0,
     "2026-12-02": 0,
-    "2026-12-03": 4,
-    "2026-12-04": 1,
-    "2026-12-05": 4,
-    "2026-12-06": 8,
-    "2026-12-07": 5,
-    "2026-12-08": 3,
-    "2026-12-09": 8,
+    "2026-12-03": 0,
+    "2026-12-04": 0,
+    "2026-12-05": 0,
+    "2026-12-06": 0,
+    "2026-12-07": 0,
+    "2026-12-08": 0,
+    "2026-12-09": 0,
     "2026-12-10": 0,
     "2026-12-11": 0,
-    "2026-12-12": 21,
-    "2026-12-13": 20,
+    "2026-12-12": 0,
+    "2026-12-13": 0,
     "2026-12-14": 0,
-    "2026-12-15": 2,
-    "2026-12-16": 8,
-    "2026-12-17": 5,
-    "2026-12-18": 4,
-    "2026-12-19": 10,
-    "2026-12-20": 2,
-    "2026-12-21": 16,
-    "2026-12-22": 31,
-    "2026-12-23": 35,
-    "2026-12-24": 6
+    "2026-12-15": 0,
+    "2026-12-16": 0,
+    "2026-12-17": 0,
+    "2026-12-18": 0,
+    "2026-12-19": 0,
+    "2026-12-20": 0,
+    "2026-12-21": 0,
+    "2026-12-22": 0,
+    "2026-12-23": 0,
+    "2026-12-24": 0
   },
-  "metrics_source": "graphql",
-  "metrics_from": "2025-12-25",
-  "metrics_to": "2026-12-24",
-  "commits": 455,
-  "contribs": 16,
-  "prs": 60,
-  "issues": 5,
+  "commits": 0,
+  "contribs": 0,
+  "prs": 0,
+  "issues": 0,
+  "stars": 21836,
+  "languages": [
+    "HTML",
+    "CSS"
+  ],
   "projects": [
     {
-      "name": "GitScape",
-      "language": "Python",
-      "description": "用 Python 标准库生成 GitHub 个人主页，内置像素山水主题、贡献趋势、开发统计和项目动态。",
+      "name": "Spoon-Knife",
+      "language": "HTML",
+      "description": "This repo is for demonstration purposes only.",
       "event": {
-        "repo": "GitScape",
-        "title": "更新认证采集示例与统计口径、配额及 PAT 说明",
-        "url": "https://github.com/os233/GitScape/commit/0fc3840fd4a3b8cf9e59e4ab125c0f4bd1f54235",
-        "date": "2026-12-25T05:49:26+08:00"
+        "repo": "Spoon-Knife",
+        "title": "Pointing to the guide for forking",
+        "url": "https://github.com/octocat/Spoon-Knife/commit/d0dd1f61b33d64e29d8bc1372a94ef6a2fee76a9",
+        "date": "2014-02-13T07:20:44+08:00"
       },
       "release": null
     },
     {
-      "name": "HuanMeow",
-      "language": "Python",
-      "description": "异环 Android 端自动化工具",
-      "event": {
-        "repo": "HuanMeow",
-        "title": "大厅点击前复核任务与会话，拒绝冲突窗口归属",
-        "url": "https://github.com/os233/HuanMeow/commit/abc464e2b95e1cf60fdf7f7b70eeea4a6ff77437",
-        "date": "2026-12-24T02:27:26+08:00"
-      },
-      "release": null
-    },
-    {
-      "name": "ok-nte-trackless-realm",
+      "name": "Hello-World",
       "language": null,
-      "description": "异环 ok-nte 独立插件：自动轨外之境",
+      "description": "My first repository on GitHub!",
       "event": {
-        "repo": "ok-nte-trackless-realm",
-        "title": "校正导入确认顺序并补充手动安装转在线更新步骤",
-        "url": "https://github.com/os233/ok-nte-trackless-realm/commit/21de9f7b44ed7322ae71041b2e6a3ad5a91b44b5",
-        "date": "2026-12-24T20:36:21+08:00"
-      },
-      "release": {
-        "repo": "ok-nte-trackless-realm",
-        "title": "发布 v1.0.7",
-        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.7",
-        "date": "2026-12-24T20:34:34+08:00"
-      }
-    },
-    {
-      "name": "ok-nte-rotation-skills",
-      "language": "Python",
-      "description": "External rotation authoring and Trackless Realm benchmark skills for ok-nte",
-      "event": {
-        "repo": "ok-nte-rotation-skills",
-        "title": "补充轨外之境插件仓库链接",
-        "url": "https://github.com/os233/ok-nte-rotation-skills/commit/020d0005509bdc6bece1fa8ade68b3b44b53e7e2",
-        "date": "2026-12-23T07:42:40+08:00"
+        "repo": "Hello-World",
+        "title": "New line at end of file.",
+        "url": "https://github.com/octocat/Hello-World/pull/6",
+        "date": "2012-03-07T07:06:50+08:00"
       },
       "release": null
     },
     {
-      "name": "flow-ledger",
-      "language": "JavaScript",
-      "description": "基于 Astro 7、Tailwind CSS 4 与 Pagefind 构建的个人数字花园静态站：支持 Markdown 灵感速记、本地 AI/ChatGPT 对话去重归档、GitHub 项目卡片与全文搜索。",
-      "event": {
-        "repo": "flow-ledger",
-        "title": "优化仓库 README 的 SEO 关键词",
-        "url": "https://github.com/os233/flow-ledger/commit/eaf989005cefdd5ab7c03750126ef2a9f87b32cf",
-        "date": "2026-12-19T16:25:21+08:00"
-      },
-      "release": null
-    },
-    {
-      "name": "ok-pp",
-      "language": "Python",
-      "description": "《星布谷地》(Petit Planet / PP) 国际服 Windows 后台自动化脚本与辅助工具，基于 ok-script 与 OnnxOCR。Petit Planet global server automation bot & script.",
-      "event": {
-        "repo": "ok-pp",
-        "title": "预发布 v0.1.0",
-        "url": "https://github.com/os233/ok-pp/releases/tag/v0.1.0",
-        "date": "2026-12-09T22:13:55+08:00"
-      },
-      "release": {
-        "repo": "ok-pp",
-        "title": "预发布 v0.1.0",
-        "url": "https://github.com/os233/ok-pp/releases/tag/v0.1.0",
-        "date": "2026-12-09T22:13:55+08:00"
-      }
-    },
-    {
-      "name": "ok-use-ok-mcp-orchestration",
-      "language": "Python",
+      "name": "octocat.github.io",
+      "language": "CSS",
       "description": null,
       "event": {
-        "repo": "ok-use-ok-mcp-orchestration",
-        "title": "按任务阶段整理安装、截图预热与运行交接指引",
-        "url": "https://github.com/os233/ok-use-ok-mcp-orchestration/commit/e44d3930e234569c7d6bfe2c5aec273d35afda23",
-        "date": "2026-12-23T05:29:09+08:00"
+        "repo": "octocat.github.io",
+        "title": "Replace master branch with page content via GitHub",
+        "url": "https://github.com/octocat/octocat.github.io/commit/3a9796cf19902af0f7e677391b340f1ae4128433",
+        "date": "2015-11-15T06:22:36+08:00"
       },
       "release": null
     },
     {
-      "name": "WaterReminder",
-      "language": "Kotlin",
-      "description": "开源、无广告、无账号的 Android 喝水提醒与饮水记录应用（Kotlin / Material 3）：支持桌面小组件快捷打卡、多饮品补水折算、定时提醒与免打扰、热力图统计、CSV 导出及本地隐私存储。",
-      "event": {
-        "repo": "WaterReminder",
-        "title": "优化仓库 README 的 SEO 关键词",
-        "url": "https://github.com/os233/WaterReminder/commit/75c8ab72fbcce30053bbcf56461d9dd566d49557",
-        "date": "2026-12-19T16:50:32+08:00"
-      },
-      "release": {
-        "repo": "WaterReminder",
-        "title": "发布 v0.3.1",
-        "url": "https://github.com/os233/WaterReminder/releases/tag/v0.3.1",
-        "date": "2026-12-19T13:40:59+08:00"
-      }
-    },
-    {
-      "name": "kanso-ai-kanban",
-      "language": "TypeScript",
-      "description": "Kanso - AI-native kanban & docs workspace (Next.js + SQLite)",
-      "event": {
-        "repo": "kanso-ai-kanban",
-        "title": "initial MVP of AI kanban",
-        "url": "https://github.com/os233/kanso-ai-kanban/commit/4ff81313ac39735758a6e6b53f4c8552e0f05a96",
-        "date": "2026-12-17T21:04:59+08:00"
-      },
-      "release": null
-    },
-    {
-      "name": "issue-report-writing",
+      "name": "git-consortium",
       "language": null,
-      "description": null,
+      "description": "This repo is for demonstration purposes only.",
       "event": {
-        "repo": "issue-report-writing",
-        "title": "Initial commit: issue-report-writing skill",
-        "url": "https://github.com/os233/issue-report-writing/commit/5d92f4b368a77da95794a4308478d9346b26ae36",
-        "date": "2026-12-03T20:51:43+08:00"
+        "repo": "git-consortium",
+        "title": "Trainers and Courses features prioritized",
+        "url": "https://github.com/octocat/git-consortium/commit/b33a9c7c02ad93f621fa38f0e9fc9e867e12fa0e",
+        "date": "2014-03-29T01:59:52+08:00"
       },
       "release": null
     },
     {
-      "name": "ok-dsa",
-      "language": "Python",
-      "description": null,
+      "name": "hello-worId",
+      "language": null,
+      "description": "My first repository on GitHub.",
       "event": {
-        "repo": "ok-dsa",
+        "repo": "hello-worId",
         "title": "Initial commit",
-        "url": "https://github.com/os233/ok-dsa/commit/17f19301e9bd66082ca2c9bcaaebb975eec3cfa9",
-        "date": "2026-08-08T22:10:06+08:00"
+        "url": "https://github.com/octocat/hello-worId/commit/7e068727fdb347b685b658d2981f8c85f7bf0585",
+        "date": "2014-06-19T05:26:19+08:00"
       },
       "release": null
+    },
+    {
+      "name": "test-repo1",
+      "language": null,
+      "description": null,
+      "event": {
+        "repo": "test-repo1",
+        "title": "发布 1.0",
+        "url": "https://github.com/octocat/test-repo1/releases/tag/1.0",
+        "date": "2018-08-11T01:09:48+08:00"
+      },
+      "release": {
+        "repo": "test-repo1",
+        "title": "发布 1.0",
+        "url": "https://github.com/octocat/test-repo1/releases/tag/1.0",
+        "date": "2018-08-11T01:09:48+08:00"
+      }
     }
   ],
-  "stars": 14,
-  "languages": [
-    "Python",
-    "Python",
-    "JavaScript",
-    "Python",
-    "Python",
-    "Python",
-    "Kotlin",
-    "TypeScript",
-    "Python"
-  ]
+  "metrics_source": "graphql",
+  "metrics_from": "2025-12-25",
+  "metrics_to": "2026-12-24"
 }

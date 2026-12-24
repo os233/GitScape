@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="29" viewBox="0 0 340 29" role="img" aria-labelledby="title">
+<title id="title">{{title}}</title><defs><clipPath id="clip0"><rect class="wipe w0" x="{{x0}}" y="0" width="{{width0}}" height="60"/></clipPath><clipPath id="clip1"><rect class="wipe w1" x="{{x1}}" y="0" width="{{width1}}" height="60"/></clipPath><clipPath id="clip2"><rect class="wipe w2" x="{{x2}}" y="0" width="{{width2}}" height="60"/></clipPath></defs>
+<style>
+.line{opacity:0;animation:show 10.8s linear infinite}.l0{opacity:1}
+.wipe{width:23px;animation:write 10.8s infinite}
+.l0,.w0{animation-delay:0s}.w0{animation-timing-function:steps({{steps0}},end), linear;--length:{{width0}}px}.l1,.w1{animation-delay:3.6s}.w1{animation-timing-function:steps({{steps1}},end), linear;--length:{{width1}}px}.l2,.w2{animation-delay:7.2s}.w2{animation-timing-function:steps({{steps2}},end), linear;--length:{{width2}}px}
+@keyframes show{0%,31%{opacity:1}33.3%,100%{opacity:0}}
+@keyframes write{0%{width:23px}17%,100%{width:var(--length)}}
+@media(prefers-reduced-motion:reduce){.line,.wipe{animation:none}.line{opacity:0}.l0{opacity:1}.wipe{width:var(--length)}}
+</style>
+<g fill="{{ink}}" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19" font-weight="650"><g class="line l0" clip-path="url(#clip0)"><text x="{{x0}}" y="21">{{line0}}</text></g><g class="line l1" clip-path="url(#clip1)"><text x="{{x1}}" y="21">{{line1}}</text></g><g class="line l2" clip-path="url(#clip2)"><text x="{{x2}}" y="21">{{line2}}</text></g></g>
+</svg>

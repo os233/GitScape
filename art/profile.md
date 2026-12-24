@@ -11,7 +11,7 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/signature-static.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/signature-dark.svg">
-    <img width="360" alt="Build useful tools. Automate repetitive work. Keep what works." src="./assets/signature-light.svg">
+    <img width="360" alt="{{signature_alt}}" src="./assets/signature-light.svg">
   </picture>
 </p>
 

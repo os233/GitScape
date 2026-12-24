@@ -37,6 +37,20 @@ jobs:
         env:
           GENERATED: ${{ steps.example.outputs.directory }}
         run: diff -ru profile "$GENERATED"
+      - name: Read a profile from the caller workspace
+        uses: ./
+        id: custom
+        with:
+          config: examples/custom/profile.toml
+          live: 'false'
+      - name: Check external configuration and local icon
+        env:
+          GENERATED: ${{ steps.custom.outputs.directory }}
+        run: |
+          grep -Fq '我的第一个项目' "$GENERATED/README.md"
+          grep -Fq 'Learning by building.' "$GENERATED/assets/signature-light.svg"
+          cmp examples/custom/icons/Hello-World.svg "$GENERATED/assets/icons/Hello-World.svg"
+          test ! -e profile/assets/icons/Hello-World.svg
       - name: Render only a banner for another account
         id: static
         uses: ./

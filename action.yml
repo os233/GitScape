@@ -1,6 +1,10 @@
 name: GitScape
 description: Generate a GitHub profile from a username without publishing it
 inputs:
+  config:
+    description: Optional TOML path relative to the checked-out caller repository
+    required: false
+    default: ''
   username:
     description: GitHub login. With a username the default is a fresh public build.
     required: false
@@ -31,6 +35,7 @@ runs:
     - id: build
       shell: bash
       env:
+        CONFIG_INPUT: ${{ inputs.config }}
         LIVE: ${{ inputs.live }}
         USERNAME_INPUT: ${{ inputs.username }}
         PINS_INPUT: ${{ inputs.pinned_projects }}
@@ -39,6 +44,15 @@ runs:
       run: |
         cd "$GITHUB_ACTION_PATH"
         args=()
+        if [[ -n "$CONFIG_INPUT" ]]; then
+          workspace="$(realpath -e -- "$GITHUB_WORKSPACE")"
+          config="$(realpath -e -- "$workspace/$CONFIG_INPUT")"
+          if [[ "$CONFIG_INPUT" == /* || "$config" != "$workspace/"* || ! -f "$config" ]]; then
+            echo "Expected config inside the checked-out workspace" >&2
+            exit 2
+          fi
+          args+=("--config=$config")
+        fi
         if [[ -n "$USERNAME_INPUT" ]]; then args+=("--user=$USERNAME_INPUT"); fi
         if [[ -n "$COMPONENTS_INPUT" ]]; then args+=("--components=$COMPONENTS_INPUT"); fi
         if [[ -n "$SKILLS_INPUT" ]]; then args+=("--skills=$SKILLS_INPUT"); fi

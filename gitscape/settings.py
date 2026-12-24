@@ -10,26 +10,37 @@ COMPONENTS = ("banner", "signature", "intro", "skills", "activity", "metrics", "
 DYNAMIC = {"activity", "metrics", "projects", "recent"}
 
 
-def resolve(raw):
-    user = raw["user"]
+def resolve(raw, *, icon_dir=ART / "icons"):
+    user = raw.get("user")
     if not isinstance(user, str) or not USER.fullmatch(user) or "--" in user:
         raise ValueError("Invalid GitHub username")
-    # The bundled example belongs to one account. Never reuse it for another login.
     config = {"names": {}, "captions": {}, "project_icons": [], "skills": [], "pinned_projects": []}
     config.update(raw.get("profiles", {}).get(user.lower(), {}))
     config.update({k: v for k, v in raw.items() if k != "profiles"})
+    lines = config.setdefault("signature_lines", ["Hello, GitHub!", "Learning by building.", "One step at a time."])
+    if not isinstance(lines, list) or len(lines) != 3 or any(
+        not isinstance(line, str) or not re.fullmatch(r"[ -~]{1,29}", line) or not line.strip() for line in lines
+    ):
+        raise ValueError("Expected three signature_lines of 1-29 printable ASCII characters each")
     if "components" not in config:
         config["components"] = [c for c in COMPONENTS if c != "signature" and (c != "skills" or config["skills"])]
+    # A project icon must be a regular file directly inside the config's icons directory.
+    icon_root = icon_dir.parent.resolve() / icon_dir.name
+    icons = {p.stem for p in icon_dir.glob("*.svg")
+             if REPO_NAME.fullmatch(p.stem) and p.stem not in {".", ".."}
+             and p.is_file() and p.resolve() == icon_root / p.name}
     for key, allowed in (
         ("components", COMPONENTS),
         ("skills", {p.stem for p in (ART / "skills").glob("*.svg")}),
-        ("project_icons", {p.stem for p in (ART / "icons").glob("*.svg")}),
+        ("project_icons", icons),
     ):
         items = config[key]
         if not isinstance(items, list) or any(not isinstance(v, str) or v not in allowed for v in items):
             raise ValueError(f"Invalid {key}. Choose from {', '.join(sorted(allowed))}")
         if len(items) != len(set(items)):
             raise ValueError(f"Duplicate entries in {key}")
+    if set(map(str.casefold, config["project_icons"])).intersection(config["skills"]):
+        raise ValueError("Project icon filenames conflict with selected skills")
     pins = config["pinned_projects"]
     if not isinstance(pins, list) or len(pins) > FEATURED_LIMIT or any(
         not isinstance(name, str) or not REPO_NAME.fullmatch(name) or name in {".", ".."} for name in pins

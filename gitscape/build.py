@@ -63,8 +63,27 @@ def banner(markup, user):
             .replace('letter-spacing="-4"', f'textLength="{length}" lengthAdjust="spacingAndGlyphs"'))
 
 
-def render(config, snapshot):
-    config = settings.resolve(config)
+def signature(lines):
+    """Position three 19px monospace lines and clip the animation one character at a time."""
+    values = {"title": escape(" ".join(lines))}
+    for i, line in enumerate(lines):
+        width = len(line) * 11.45 + 2
+        values[f"line{i}"] = escape(line)
+        values[f"x{i}"] = f"{(340 - width) / 2:.1f}"
+        values[f"width{i}"] = f"{width:.1f}"
+        values[f"steps{i}"] = str(len(line))
+    template = (ART / "signature.svg").read_text(encoding="utf-8")
+    files = {}
+    for mode, colors in charts.COLORS.items():
+        values["ink"] = colors[2]
+        files[f"assets/signature-{mode}.svg"] = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
+    static = (ART / "signature-static.svg").read_text(encoding="utf-8")
+    files["assets/signature-static.svg"] = static.replace("{{line0}}", values["line0"])
+    return files
+
+
+def render(config, snapshot, *, icon_dir=ART / "icons"):
+    config = settings.resolve(config, icon_dir=icon_dir)
     user = config["user"]
     if snapshot["user"] != user:
         raise ValueError("Account mismatch; refresh with --live")
@@ -95,11 +114,13 @@ def render(config, snapshot):
     if "banner" in selected:
         sources.extend(ART.glob("horizon*.svg"))
     if "signature" in selected:
-        sources.extend(ART.glob("signature*.svg"))
+        fields["signature_alt"] = escape(" ".join(config["signature_lines"]))
+        result.update(signature(config["signature_lines"]))
     if "footer" in selected:
         sources.append(ART / "ridge.svg")
     if "projects" in selected:
-        sources.extend(ART / "icons" / f"{key}.svg" for key in config["project_icons"])
+        for key in config["project_icons"]:
+            result[f"assets/icons/{key}.svg"] = (icon_dir / f"{key}.svg").read_text(encoding="utf-8")
     if "skills" in selected:
         sources.extend(ART / "skills" / f"{key}.svg" for key in config["skills"])
     for source in sources:
