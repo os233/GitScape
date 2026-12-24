@@ -1,0 +1,12 @@
+user = "os233"
+intro = "做工具，也写笔记。"
+link_title = "流水账 ↗"
+link_url = "https://os233.github.io/flow-ledger/"
+
+[names]
+flow-ledger = "Flow Ledger"
+
+[captions]
+flow-ledger = "Markdown 笔记与数字花园"
+ok-pp = "星布谷地 Windows 自动化工具"
+WaterReminder = "Android 喝水提醒"

@@ -1,0 +1,214 @@
+{
+  "user": "os233",
+  "date": "2026-12-24",
+  "days": {
+    "2026-10-29": 0,
+    "2026-10-30": 0,
+    "2026-10-31": 0,
+    "2026-11-01": 0,
+    "2026-11-02": 0,
+    "2026-11-03": 0,
+    "2026-11-04": 0,
+    "2026-11-05": 0,
+    "2026-11-06": 0,
+    "2026-11-07": 0,
+    "2026-11-08": 0,
+    "2026-11-09": 0,
+    "2026-11-10": 0,
+    "2026-11-11": 0,
+    "2026-11-12": 0,
+    "2026-11-13": 0,
+    "2026-11-14": 0,
+    "2026-11-15": 0,
+    "2026-11-16": 0,
+    "2026-11-17": 0,
+    "2026-11-18": 0,
+    "2026-11-19": 0,
+    "2026-11-20": 0,
+    "2026-11-21": 0,
+    "2026-11-22": 0,
+    "2026-11-23": 0,
+    "2026-11-24": 0,
+    "2026-11-25": 0,
+    "2026-11-26": 0,
+    "2026-11-27": 0,
+    "2026-11-28": 0,
+    "2026-11-29": 0,
+    "2026-11-30": 0,
+    "2026-12-01": 0,
+    "2026-12-02": 0,
+    "2026-12-03": 4,
+    "2026-12-04": 1,
+    "2026-12-05": 4,
+    "2026-12-06": 8,
+    "2026-12-07": 5,
+    "2026-12-08": 3,
+    "2026-12-09": 8,
+    "2026-12-10": 0,
+    "2026-12-11": 0,
+    "2026-12-12": 21,
+    "2026-12-13": 20,
+    "2026-12-14": 0,
+    "2026-12-15": 2,
+    "2026-12-16": 8,
+    "2026-12-17": 5,
+    "2026-12-18": 4,
+    "2026-12-19": 10,
+    "2026-12-20": 2,
+    "2026-12-21": 16,
+    "2026-12-22": 31,
+    "2026-12-23": 35
+  },
+  "commits": 329,
+  "contribs": 15,
+  "prs": 60,
+  "issues": 5,
+  "stars": 14,
+  "languages": [
+    "Python",
+    "JavaScript",
+    "Python",
+    "Python",
+    "Python",
+    "Kotlin",
+    "TypeScript",
+    "Python"
+  ],
+  "projects": [
+    {
+      "name": "HuanMeow",
+      "language": "Python",
+      "description": "异环 Android 端自动化工具",
+      "event": {
+        "repo": "HuanMeow",
+        "title": "大厅点击前复核任务与会话，拒绝冲突窗口归属",
+        "url": "https://github.com/os233/HuanMeow/commit/abc464e2b95e1cf60fdf7f7b70eeea4a6ff77437",
+        "date": "2026-12-24T02:27:26+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "flow-ledger",
+      "language": "JavaScript",
+      "description": "基于 Astro 7、Tailwind CSS 4 与 Pagefind 构建的个人数字花园静态站：支持 Markdown 灵感速记、本地 AI/ChatGPT 对话去重归档、GitHub 项目卡片与全文搜索。",
+      "event": {
+        "repo": "flow-ledger",
+        "title": "优化仓库 README 的 SEO 关键词",
+        "url": "https://github.com/os233/flow-ledger/commit/eaf989005cefdd5ab7c03750126ef2a9f87b32cf",
+        "date": "2026-12-19T16:25:21+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "ok-pp",
+      "language": "Python",
+      "description": "《星布谷地》(Petit Planet / PP) 国际服 Windows 后台自动化脚本与辅助工具，基于 ok-script 与 OnnxOCR。Petit Planet global server automation bot & script.",
+      "event": {
+        "repo": "ok-pp",
+        "title": "预发布 v0.1.0",
+        "url": "https://github.com/os233/ok-pp/releases/tag/v0.1.0",
+        "date": "2026-12-09T22:13:55+08:00"
+      },
+      "release": {
+        "repo": "ok-pp",
+        "title": "预发布 v0.1.0",
+        "url": "https://github.com/os233/ok-pp/releases/tag/v0.1.0",
+        "date": "2026-12-09T22:13:55+08:00"
+      }
+    },
+    {
+      "name": "ok-nte-rotation-skills",
+      "language": "Python",
+      "description": "External rotation authoring and Trackless Realm benchmark skills for ok-nte",
+      "event": {
+        "repo": "ok-nte-rotation-skills",
+        "title": "补充轨外之境插件仓库链接",
+        "url": "https://github.com/os233/ok-nte-rotation-skills/commit/020d0005509bdc6bece1fa8ade68b3b44b53e7e2",
+        "date": "2026-12-23T07:42:40+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "ok-nte-trackless-realm",
+      "language": null,
+      "description": "异环 ok-nte 独立插件：自动轨外之境",
+      "event": {
+        "repo": "ok-nte-trackless-realm",
+        "title": "发布 v1.0.1",
+        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.1",
+        "date": "2026-12-23T07:40:58+08:00"
+      },
+      "release": {
+        "repo": "ok-nte-trackless-realm",
+        "title": "发布 v1.0.1",
+        "url": "https://github.com/os233/ok-nte-trackless-realm/releases/tag/v1.0.1",
+        "date": "2026-12-23T07:40:58+08:00"
+      }
+    },
+    {
+      "name": "ok-use-ok-mcp-orchestration",
+      "language": "Python",
+      "description": null,
+      "event": {
+        "repo": "ok-use-ok-mcp-orchestration",
+        "title": "按任务阶段整理安装、截图预热与运行交接指引",
+        "url": "https://github.com/os233/ok-use-ok-mcp-orchestration/commit/e44d3930e234569c7d6bfe2c5aec273d35afda23",
+        "date": "2026-12-23T05:29:09+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "WaterReminder",
+      "language": "Kotlin",
+      "description": "开源、无广告、无账号的 Android 喝水提醒与饮水记录应用（Kotlin / Material 3）：支持桌面小组件快捷打卡、多饮品补水折算、定时提醒与免打扰、热力图统计、CSV 导出及本地隐私存储。",
+      "event": {
+        "repo": "WaterReminder",
+        "title": "优化仓库 README 的 SEO 关键词",
+        "url": "https://github.com/os233/WaterReminder/commit/75c8ab72fbcce30053bbcf56461d9dd566d49557",
+        "date": "2026-12-19T16:50:32+08:00"
+      },
+      "release": {
+        "repo": "WaterReminder",
+        "title": "发布 v0.3.1",
+        "url": "https://github.com/os233/WaterReminder/releases/tag/v0.3.1",
+        "date": "2026-12-19T13:40:59+08:00"
+      }
+    },
+    {
+      "name": "kanso-ai-kanban",
+      "language": "TypeScript",
+      "description": "Kanso - AI-native kanban & docs workspace (Next.js + SQLite)",
+      "event": {
+        "repo": "kanso-ai-kanban",
+        "title": "initial MVP of AI kanban",
+        "url": "https://github.com/os233/kanso-ai-kanban/commit/4ff81313ac39735758a6e6b53f4c8552e0f05a96",
+        "date": "2026-12-17T21:04:59+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "issue-report-writing",
+      "language": null,
+      "description": null,
+      "event": {
+        "repo": "issue-report-writing",
+        "title": "Initial commit: issue-report-writing skill",
+        "url": "https://github.com/os233/issue-report-writing/commit/5d92f4b368a77da95794a4308478d9346b26ae36",
+        "date": "2026-12-03T20:51:43+08:00"
+      },
+      "release": null
+    },
+    {
+      "name": "ok-dsa",
+      "language": "Python",
+      "description": null,
+      "event": {
+        "repo": "ok-dsa",
+        "title": "Initial commit",
+        "url": "https://github.com/os233/ok-dsa/commit/17f19301e9bd66082ca2c9bcaaebb975eec3cfa9",
+        "date": "2026-08-08T22:10:06+08:00"
+      },
+      "release": null
+    }
+  ]
+}

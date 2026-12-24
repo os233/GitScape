@@ -1,0 +1,30 @@
+name: Check GitScape
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 21 * * *'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -v
+      - uses: ./
+      - run: git diff --exit-code -- profile
+      - if: github.event_name != 'pull_request'
+        uses: ./
+        with:
+          live: 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          echo '### GitScape' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat profile/assets/rank-snapshot.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

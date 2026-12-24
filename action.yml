@@ -1,0 +1,26 @@
+name: GitScape
+description: Build a self-contained GitHub profile without publishing it
+inputs:
+  live:
+    description: Read public GitHub data instead of using the saved snapshot
+    required: false
+    default: 'false'
+outputs:
+  directory:
+    description: Path to the generated profile on this runner
+    value: ${{ steps.build.outputs.directory }}
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: bash
+      env:
+        LIVE: ${{ inputs.live }}
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        case "$LIVE" in
+          true) python3 -B -m gitscape --live ;;
+          false) python3 -B -m gitscape ;;
+          *) echo 'Expected live=true or live=false' >&2; exit 2 ;;
+        esac
+        echo "directory=$GITHUB_ACTION_PATH/profile" >> "$GITHUB_OUTPUT"
