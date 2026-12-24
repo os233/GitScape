@@ -1,8 +1,16 @@
 name: Check GitScape
 on:
   workflow_dispatch:
+    inputs:
+      username:
+        description: Public GitHub login to test
+        type: string
+        required: true
+        default: octocat
   schedule:
     - cron: '0 21 * * *'
+  push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -15,16 +23,56 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -v
-      - uses: ./
-      - run: git diff --exit-code -- profile
-      - if: github.event_name != 'pull_request'
+      - name: Read sample account
+        id: sample
+        run: |
+          python3 -c "import json; print('user=' + json.load(open('profile/snapshot.json'))['user'])" >> "$GITHUB_OUTPUT"
+      - name: Rebuild sample offline
+        id: example
         uses: ./
         with:
-          live: 'true'
+          username: ${{ steps.sample.outputs.user }}
+          live: 'false'
+      - name: Check reproducibility
+        env:
+          GENERATED: ${{ steps.example.outputs.directory }}
+        run: diff -ru profile "$GENERATED"
+      - name: Render only a banner for another account
+        id: static
+        uses: ./
+        with:
+          username: sample-dev
+          components: banner
+          live: 'false'
+      - name: Verify static output
+        env:
+          GENERATED: ${{ steps.static.outputs.directory }}
+        run: |
+          grep -Fq 'sample-dev' "$GENERATED/assets/horizon.svg"
+          test ! -e "$GENERATED/assets/rank-snapshot.json"
+      - name: Generate a public profile by username
+        if: github.event_name != 'pull_request'
+        id: online
+        uses: ./
+        with:
+          username: ${{ inputs.username || github.repository_owner }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: |
-          echo '### GitScape' >> "$GITHUB_STEP_SUMMARY"
-          echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          cat profile/assets/rank-snapshot.json >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Check account and summarize public metrics
+        if: github.event_name != 'pull_request'
+        env:
+          GENERATED: ${{ steps.online.outputs.directory }}
+          EXPECTED: ${{ inputs.username || github.repository_owner }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ["GENERATED"])
+          stats = (root / "assets/rank-snapshot.json").read_text()
+          user = os.environ["EXPECTED"]
+          assert json.loads(stats)["user"] == user
+          assert f"github.com/users/{user}/contributions" in (root / "README.md").read_text()
+          print(f"Verified live account: {user}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("### GitScape\n```json\n" + stats + "```", file=summary)
+          PY

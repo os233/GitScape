@@ -1,3 +1,4 @@
+<!-- component:banner -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/horizon.svg">
@@ -5,6 +6,7 @@
   </picture>
 </p>
 
+<!-- component:signature -->
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/signature-static.svg">
@@ -13,15 +15,15 @@
   </picture>
 </p>
 
+<!-- component:intro -->
 {{intro}}
 
+<!-- component:skills -->
 <p align="center">
-  <img src="./assets/icons/python.svg" width="148" alt="Python · 自动化">
-  <img src="./assets/icons/javascript.svg" width="148" alt="JavaScript · Web 开发">
-  <img src="./assets/icons/kotlin.svg" width="148" alt="Kotlin · Android">
-  <img src="./assets/icons/githubactions.svg" width="148" alt="GitHub Actions · CI/CD">
+{{skills}}
 </p>
 
+<!-- component:activity -->
 <h2 align="center">开发动态</h2>
 
 <p align="center">
@@ -33,6 +35,7 @@
   </picture>
 </p>
 
+<!-- component:metrics -->
 <h2 align="center">开发统计</h2>
 
 <p align="center">
@@ -46,10 +49,12 @@
 
 <p align="center"><sub>GitScape 活跃指数 · <a href="./assets/rank-snapshot.json">查看分项得分</a></sub></p>
 
+<!-- component:projects -->
 <h2 align="center">精选项目</h2>
 
 {{nav}}
 
+<!-- component:recent -->
 <details>
 <summary>最近在折腾 · 数据说明</summary>
 
@@ -61,11 +66,11 @@ GitScape 指数衡量近期活跃和公开项目参与情况。满分 100，活�
 
 精选项目从最近推送或新建的 12 个候选仓库中选出 6 个，动态最多 8 条。每库比较最近更新的 40 个已关闭 PR 中的人工合并、20 个版本中的公开发布和默认分支的人工提交，每库至多扫描 500 条提交。
 
-<p><a href="./assets/rank-snapshot.json">统计快照</a> · <a href="https://github.com/users/{{user}}/contributions">贡献日历</a></p>
+<p>{{stats_link}}<a href="https://github.com/users/{{user}}/contributions">贡献日历</a></p>
 
 </details>
 
+<!-- component:footer -->
 <p align="center">
-  <img src="./assets/ridge.svg" width="540" alt=""><br>
-  <sub>Keep what works.</sub>
+  <img src="./assets/ridge.svg" width="540" alt="">{{footer_text}}
 </p>

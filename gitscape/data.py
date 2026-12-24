@@ -29,19 +29,14 @@ def search(kind, query, page=1, size=100):
 
 
 def commits(user, start, end):
-    """Split windows over GitHub's search limit; reject partial or drifting pages."""
+    """Keep the total when full enumeration would exceed the search budget."""
     query = f"author:{user} author-date:{start}..{end}"
     first = search("commits", query)
     total = first["total_count"]
-    if total > 1000:
-        if start == end:
-            raise ValueError("Over 1000 commits in one day")
-        middle = start + (end - start) // 2
-        a, left = commits(user, start, middle)
-        b, right = commits(user, middle + timedelta(days=1), end)
-        if a + b != total:
-            raise ValueError("GitHub search changed during collection")
-        return total, left | right
+    # Reserve two search requests for PRs and issues. Partial pages cannot
+    # establish the exact number of distinct repositories.
+    if total > 800:
+        return total, None
 
     seen = set()
     for page in range(1, (total + 99) // 100 + 1):
@@ -58,25 +53,33 @@ def commits(user, start, end):
     return total, {repo for repo, sha in seen}
 
 
-def collect(user):
+def collect(user, components=("metrics",)):
     today = datetime.now(projects.TZ).date()
-    print("Reading public contribution calendar...", flush=True)
-    days = calendar(user, today)
-    print("Counting public commits, PRs and issues...", flush=True)
-    count, touched = commits(user, today - timedelta(days=365), today - timedelta(days=1))
-    prs, issues = [search("issues", f"author:{user} is:{kind}", size=1)["total_count"]
-                   for kind in ("pr", "issue")]
-    print("Reading repositories and public milestones...", flush=True)
-    repos, feeds = projects.read_public(user)
-    records = projects.digest(user, feeds)
-    for row in records:
-        for key in ("event", "release"):
-            event = row[key]
-            if event:
-                row[key] = asdict(event) | {"date": event.date.isoformat()}
-    return dict(user=user, date=today.isoformat(), days=days, commits=count, contribs=len(touched),
-                prs=prs, issues=issues, stars=sum(r["stargazers_count"] for r in repos),
-                languages=[r["language"] for r in repos if r["language"]], projects=records)
+    result = dict(user=user, date=today.isoformat())
+    if "activity" in components or "metrics" in components:
+        print("Reading public contribution calendar...", flush=True)
+        result["days"] = calendar(user, today)
+    if "metrics" in components:
+        print("Counting public commits, PRs and issues...", flush=True)
+        count, touched = commits(user, today - timedelta(days=365), today - timedelta(days=1))
+        result["commits"] = count
+        result["contribs"] = None if touched is None else len(touched)
+        for kind in ("pr", "issue"):
+            result[kind + "s"] = search("issues", f"author:{user} is:{kind}", size=1)["total_count"]
+    if {"projects", "recent", "metrics"}.intersection(components):
+        print("Reading repositories and public milestones...", flush=True)
+        repos, feeds = projects.read_public(user)
+        records = projects.digest(user, feeds)
+        for row in records:
+            for key in ("event", "release"):
+                event = row[key]
+                if event:
+                    row[key] = asdict(event) | {"date": event.date.isoformat()}
+        result["projects"] = records
+        if "metrics" in components:
+            result["stars"] = sum(r["stargazers_count"] for r in repos)
+            result["languages"] = [r["language"] for r in repos if r["language"]]
+    return result
 
 
 def score(data, active):

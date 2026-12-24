@@ -3,7 +3,7 @@ from urllib.error import HTTPError, URLError
 from unittest.mock import patch
 from gitscape import projects
 
-CONFIG = {"user": "os233", "names": {"flow-ledger": "Flow Ledger"},
+CONFIG = {"user": "os233", "project_icons": ["ok-pp"], "names": {"flow-ledger": "Flow Ledger"},
           "captions": {"ok-pp": "星布谷地 Windows 自动化工具"}}
 
 

@@ -2,7 +2,6 @@ from datetime import date, timedelta
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import tomllib
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -61,10 +60,10 @@ class ProfileActivity(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 data.commits("example", TODAY, TODAY)
 
-    def test_large_commit_windows_split(self):
-        with patch.object(data, "search", return_value={"total_count": 1001}):
-            with self.assertRaisesRegex(ValueError, "one day"):
-                data.commits("example", TODAY - timedelta(days=1), TODAY)
+    def test_large_commit_total_does_not_report_a_partial_repo_count(self):
+        with patch.object(data, "search", return_value={"total_count": 801}) as search:
+            self.assertEqual(data.commits("example", TODAY - timedelta(days=1), TODAY), (801, None))
+            search.assert_called_once()
 
     def test_reject_private_commit(self):
         result = dict(total_count=1, items=[{"repository": {"private": True}}])
@@ -75,8 +74,9 @@ class ProfileActivity(unittest.TestCase):
 
 class ProfileBuild(unittest.TestCase):
     def setUp(self):
-        self.config = tomllib.loads((ROOT / "profile.toml").read_text(encoding="utf-8"))
         self.snapshot = json.loads((ROOT / "profile/snapshot.json").read_text(encoding="utf-8"))
+
+        self.config = {"user": self.snapshot["user"], "components": ["signature", "activity", "metrics", "projects"]}
 
     def test_render_offline_with_local_images(self):
         with patch.object(projects.OPENER, "open", side_effect=AssertionError("Network")):

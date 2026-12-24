@@ -1,13 +1,25 @@
 name: GitScape
-description: Build a self-contained GitHub profile without publishing it
+description: Generate a GitHub profile from a username without publishing it
 inputs:
-  live:
-    description: Read public GitHub data instead of using the saved snapshot
+  username:
+    description: GitHub login. With a username the default is a fresh public build.
     required: false
-    default: 'false'
+    default: ''
+  components:
+    description: Optional comma-separated list of components in display order
+    required: false
+    default: ''
+  skills:
+    description: Optional comma-separated technology cards
+    required: false
+    default: ''
+  live:
+    description: Use true to refresh, false for offline only or auto for username-based selection
+    required: false
+    default: 'auto'
 outputs:
   directory:
-    description: Path to the generated profile on this runner
+    description: Absolute directory containing README.md, assets and preview.html
     value: ${{ steps.build.outputs.directory }}
 runs:
   using: composite
@@ -16,11 +28,19 @@ runs:
       shell: bash
       env:
         LIVE: ${{ inputs.live }}
+        USERNAME_INPUT: ${{ inputs.username }}
+        SKILLS_INPUT: ${{ inputs.skills }}
+        COMPONENTS_INPUT: ${{ inputs.components }}
       run: |
         cd "$GITHUB_ACTION_PATH"
+        args=()
+        if [[ -n "$USERNAME_INPUT" ]]; then args+=("--user=$USERNAME_INPUT"); fi
+        if [[ -n "$COMPONENTS_INPUT" ]]; then args+=("--components=$COMPONENTS_INPUT"); fi
+        if [[ -n "$SKILLS_INPUT" ]]; then args+=("--skills=$SKILLS_INPUT"); fi
         case "$LIVE" in
-          true) python3 -B -m gitscape --live ;;
-          false) python3 -B -m gitscape ;;
-          *) echo 'Expected live=true or live=false' >&2; exit 2 ;;
+          true) args+=(--live) ;;
+          false) args+=(--offline) ;;
+          auto) ;;
+          *) echo "Expected live=true, false or auto" >&2; exit 2 ;;
         esac
-        echo "directory=$GITHUB_ACTION_PATH/profile" >> "$GITHUB_OUTPUT"
+        python3 -B -m gitscape "${args[@]}"

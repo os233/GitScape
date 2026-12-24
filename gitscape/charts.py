@@ -84,8 +84,9 @@ def metric_cards(repos: list[dict], stats: dict, mode: str, compact: bool = Fals
     rows = []
     for i, (label, key) in enumerate(labels):
         y = 51 + i*24
+        value = "未统计" if stats[key] is None else str(int(stats[key]))
         rows.append(f'<text x="149" y="{y}" font-size="16" fill="{secondary}">{label}</text>'
-                    f'<text x="364" y="{y}" font-size="17" font-weight="680" text-anchor="end" fill="{ink}">{int(stats[key])}</text>')
+                    f'<text x="364" y="{y}" font-size="17" font-weight="680" text-anchor="end" fill="{ink}">{value}</text>')
     panel = f"""
 <circle cx="62" cy="86" r="26" fill="none" stroke="{rail}" stroke-width="5"/>
 <path d="M62 60a26 26 0 1 1 0 52a26 26 0 1 1 0 -52" fill="none" stroke="{accent}" stroke-width="5"

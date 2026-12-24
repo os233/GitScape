@@ -8,10 +8,8 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from . import charts, data, projects
-
-ART = projects.ROOT / "art"
-USER = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?")
+from . import charts, data, projects, settings
+from .settings import ART
 
 
 def read_event(owner, name, raw):
@@ -23,57 +21,112 @@ def read_event(owner, name, raw):
     return projects.Milestone(name, raw["title"], raw["url"], projects.event_date(raw["date"]))
 
 
-def render(config, snapshot):
-    user = config["user"]
-    if not USER.fullmatch(user) or snapshot["user"] != user:
-        raise ValueError("Account mismatch; refresh with --live")
+def add_charts(files, snapshot, selected):
     today = date.fromisoformat(snapshot["date"])
     days = {date.fromisoformat(d): n for d, n in snapshot["days"].items()}
-    counts = [snapshot[k] for k in ("prs", "issues", "stars", "commits", "contribs")]
+    counts = []
+    if "metrics" in selected:
+        counts = [snapshot[k] for k in ("prs", "issues", "stars", "commits")]
+        if snapshot["contribs"] is not None:
+            counts.append(snapshot["contribs"])
     if any(type(n) is not int or n < 0 for n in [*days.values(), *counts]):
         raise ValueError("Invalid public statistic")
     weeks, active = charts.summarize(days, today)
-    stats = data.score(snapshot, active)
+    if "metrics" in selected:
+        stats = data.score(snapshot, active)
+        files["assets/rank-snapshot.json"] = serialize(stats)
+        repos = [{"language": lang} for lang in snapshot["languages"]]
+    for mode in charts.COLORS:
+        for compact in (False, True):
+            suffix = ("compact-" if compact else "") + mode + ".svg"
+            if "activity" in selected:
+                files["assets/activity-" + suffix] = charts.activity_graph(days, weeks, mode, compact)
+            if "metrics" in selected:
+                files["assets/metrics-" + suffix] = charts.metric_cards(repos, stats, mode, compact)
+
+
+def project_blocks(config, snapshot):
     records = []
     for item in snapshot["projects"]:
         name = item["name"]
         if not projects.REPO_NAME.fullmatch(name) or name in {".", ".."}:
             raise ValueError("Invalid repository name")
-        records.append(item | {key: read_event(user, name, item[key]) for key in ("event", "release")})
-    nav, recent = projects.render(config, records)
-    intro = escape(config["intro"])
-    url = config.get("link_url")
-    if url:
-        if urlsplit(url).scheme != "https" or not urlsplit(url).hostname:
-            raise ValueError("Expected an HTTPS link")
-        intro += f' · <a href="{escape(url)}">{escape(config["link_title"])}</a>'
-    fields = dict(date=today.isoformat(), user=user, nav=nav, recent=recent,
-                  intro=f'<p align="center">{intro}</p>')
-    template = (ART / "profile.md").read_text(encoding="utf-8")
-    readme = re.sub(r"\{\{(\w+)\}\}", lambda m: fields[m[1]], template)
-    result = {"README.md": readme, "preview.html": preview(user, readme),
-              "snapshot.json": serialize(snapshot), "assets/rank-snapshot.json": serialize(stats)}
-    for source in ART.rglob("*.svg"):
+        records.append(item | {key: read_event(config["user"], name, item[key]) for key in ("event", "release")})
+    return projects.render(config, records)
+
+
+def banner(markup, user):
+    length = min(310, len(user) * 38)
+    size = min(70, max(14, round(length / len(user) * 1.85)))
+    return (markup.replace("{{user}}", user).replace("M241 107", f"M{51 + length} 107")
+            .replace('font-size="70"', f'font-size="{size}"')
+            .replace('letter-spacing="-4"', f'textLength="{length}" lengthAdjust="spacingAndGlyphs"'))
+
+
+def render(config, snapshot):
+    config = settings.resolve(config)
+    user = config["user"]
+    if snapshot["user"] != user:
+        raise ValueError("Account mismatch; refresh with --live")
+    selected = config["components"]
+    result = {"snapshot.json": serialize(snapshot)}
+    fields = {"user": user, "date": snapshot.get("date", ""), "stats_link": "", "footer_text": ""}
+    if "metrics" in selected or "activity" in selected:
+        add_charts(result, snapshot, selected)
+    if "metrics" in selected:
+        fields["stats_link"] = '<a href="./assets/rank-snapshot.json">统计快照</a> · '
+    if "projects" in selected or "recent" in selected:
+        fields["nav"], fields["recent"] = project_blocks(config, snapshot)
+    if "intro" in selected:
+        intro = escape(config.get("intro", f"@{user}"))
+        url = config.get("link_url")
+        if url:
+            if urlsplit(url).scheme != "https" or not urlsplit(url).hostname:
+                raise ValueError("Expected an HTTPS link")
+            intro += f' · <a href="{escape(url)}">{escape(config.get("link_title", url))}</a>'
+        fields["intro"] = f'<p align="center">{intro}</p>'
+    if config.get("footer_text"):
+        fields["footer_text"] = '<br>\n  <sub>' + escape(config["footer_text"]) + '</sub>'
+
+    sources = []
+    if "banner" in selected:
+        sources.extend(ART.glob("horizon*.svg"))
+    if "signature" in selected:
+        sources.extend(ART.glob("signature*.svg"))
+    if "footer" in selected:
+        sources.append(ART / "ridge.svg")
+    if "projects" in selected:
+        sources.extend(ART / "icons" / f"{key}.svg" for key in config["project_icons"])
+    if "skills" in selected:
+        sources.extend(ART / "skills" / f"{key}.svg" for key in config["skills"])
+    for source in sources:
         path = source.relative_to(ART).as_posix().replace("skills/", "icons/")
         markup = source.read_text(encoding="utf-8")
-        if "{{user}}" in markup:
-            length = min(310, len(user) * 38)
-            markup = markup.replace("{{user}}", user).replace("M241 107", f"M{51 + length} 107")
-            markup = markup.replace('letter-spacing="-4"',
-                                    f'textLength="{length}" lengthAdjust="spacingAndGlyphs"')
-        result[f"assets/{path}"] = markup
-    repos = [{"language": lang} for lang in snapshot["languages"]]
-    for mode in charts.COLORS:
-        for compact in (False, True):
-            suffix = ("compact-" if compact else "") + mode + ".svg"
-            result["assets/activity-" + suffix] = charts.activity_graph(days, weeks, mode, compact)
-            result["assets/metrics-" + suffix] = charts.metric_cards(repos, stats, mode, compact)
+        result[f"assets/{path}"] = banner(markup, user) if "{{user}}" in markup else markup
+
+    if "skills" in selected:
+        cards = []
+        for key in config["skills"]:
+            path = f"assets/icons/{key}.svg"
+            title = ElementTree.fromstring(result[path]).findtext("{*}title")
+            cards.append(f'  <img src="./{path}" width="148" alt="{escape(title)}">')
+        fields["skills"] = "\n".join(cards)
+    template = (ART / "profile.md").read_text(encoding="utf-8")
+    blocks = re.split(r"<!-- component:(\w+) -->\n", template)
+    sections = dict(zip(blocks[1::2], blocks[2::2]))
+    body = "\n\n".join(sections[key].strip() for key in selected) + "\n"
+    readme = re.sub(r"\{\{(\w+)\}\}", lambda m: fields[m[1]], body)
+    result["README.md"] = readme
+    result["preview.html"] = preview(user, readme)
     for path, content in result.items():
         if path.endswith(".svg"):
             ElementTree.fromstring(content)
     for ref in re.findall(r'(?:src|srcset)="([^"]+)"', readme):
-        if not ref.startswith("./assets/") or ref[2:] not in result:
-            raise ValueError(f"Missing or external asset: {ref}")
+        if not ref.startswith("./assets/"):
+            raise ValueError(f"External image: {ref}")
+    for ref in re.findall(r'(?:src|srcset|href)="\./(assets/[^"]+)"', readme):
+        if ref not in result:
+            raise ValueError(f"Missing asset: {ref}")
     return result
 
 
@@ -105,6 +158,7 @@ def write_profile(target: Path, files: dict[str, str]):
     """Stage all bytes before replacing generated files. Never clear a user's directory."""
     if target.is_symlink() or (target.exists() and any(target.iterdir()) and not (target / "snapshot.json").is_file()):
         raise ValueError(f"Refusing to overwrite unrelated output: {target}")
+    target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=target.parent, prefix=".build-") as directory:
         stage = Path(directory)
         for name, content in files.items():

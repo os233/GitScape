@@ -1,26 +1,76 @@
-"""Build the isolated profile, offline by default."""
+"""Generate a profile from a GitHub username or a matching local snapshot."""
 import argparse
 import json
+import os
 import tomllib
+from urllib.error import HTTPError, URLError
 
-from . import build, data, projects
+from . import build, data, projects, settings
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="Refresh public inputs from GitHub")
+    parser.add_argument("--user", "--username", help="Override the login in profile.toml")
+    parser.add_argument("--components", help="Comma-separated components, in display order")
+    parser.add_argument("--skills", help="Comma-separated technology cards")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true", help="Refresh public data from GitHub")
+    mode.add_argument("--offline", action="store_true", help="Require a matching local snapshot")
     args = parser.parse_args()
-    target = projects.ROOT / "profile"
-    config = tomllib.loads((projects.ROOT / "profile.toml").read_text(encoding="utf-8"))
-    if not build.USER.fullmatch(config["user"]):
-        parser.error("Invalid GitHub username")
-    snapshot = (data.collect(config["user"]) if args.live else
-                json.loads((target / "snapshot.json").read_text(encoding="utf-8")))
+    root = projects.ROOT
+    raw = tomllib.loads((root / "profile.toml").read_text(encoding="utf-8"))
+    if args.user is not None:
+        raw["user"] = args.user
+    if args.components is not None:
+        raw["components"] = [key.strip() for key in args.components.split(",")]
+    if args.skills is not None:
+        raw["skills"] = [key.strip() for key in args.skills.split(",")]
+    try:
+        config = settings.resolve(raw)
+    except ValueError as error:
+        parser.error(str(error))
+    user = config["user"]
+    demo = root / "profile"
+    example = json.loads((demo / "snapshot.json").read_text(encoding="utf-8"))
+    # Never replace the tracked demo with another user's data or a partial build.
+    custom = args.components is not None or args.skills is not None
+    bundled = user == example["user"] and args.user is None and not custom
+    target = demo if bundled else root / "output" / f"user-{user}"
+    cache = target / "snapshot.json"
+    if custom:
+        suffix = "-".join(config["components"])
+        if "skills" in config["components"]:
+            suffix += "--" + "-".join(config["skills"])
+        target = root / "output" / f"user-{user}--{suffix}"
+        if (target / "snapshot.json").exists():
+            cache = target / "snapshot.json"
+    dynamic = settings.DYNAMIC.intersection(config["components"])
+    if not dynamic:
+        snapshot = {"user": user}
+    elif args.offline or (bundled and not args.live):
+        snapshot = (json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else example)
+        required = {"activity": "days", "metrics": "commits", "projects": "projects", "recent": "projects"}
+        if snapshot["user"] != user or any(required[c] not in snapshot for c in dynamic):
+            parser.error(f"No offline data for {user}. Run with --live first.")
+    else:
+        try:
+            snapshot = data.collect(user, config["components"])
+        except HTTPError as error:
+            hint = " Check API limits and GITHUB_TOKEN." if error.code in (403, 429) else ""
+            parser.error(f"GitHub returned HTTP {error.code} for {user}.{hint}")
+        except (URLError, TimeoutError) as error:
+            parser.error(f"Could not reach GitHub for {user}: {error}")
     files = build.render(config, snapshot)
     build.write_profile(target, files)
-    stats = json.loads(files["assets/rank-snapshot.json"])
-    print(f"{stats['user']} {stats['date']} | {len(files)} files | GitScape {stats['rank']} {stats['score']}/100")
+    print(f"{user} | {len(files)} files")
+    if "assets/rank-snapshot.json" in files:
+        stats = json.loads(files["assets/rank-snapshot.json"])
+        print(f"GitScape {stats['date']} · {stats['rank']} {stats['score']}/100")
     print(target / "preview.html")
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"directory={target}", file=output)
+    return target
 
 
 if __name__ == "__main__":

@@ -235,7 +235,7 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
         meta = by_name[repo]
         name = escape(config["names"].get(repo, repo))
         link = ""
-        if (ROOT / "art" / "icons" / f"{repo}.svg").is_file():
+        if repo in config["project_icons"]:
             link = f'<img src="./assets/icons/{escape(repo)}.svg" width="18" alt="">&nbsp;'
         link += f'<strong><a href="https://github.com/{owner}/{escape(repo)}">{name}</a></strong>'
         if results[repo]:
