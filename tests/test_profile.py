@@ -78,6 +78,33 @@ class ProfileBuild(unittest.TestCase):
 
         self.config = {"user": self.snapshot["user"], "components": ["signature", "activity", "metrics", "projects"]}
 
+    def test_skills_fit_two_columns_on_a_320px_phone(self):
+        keys = ["python", "javascript", "kotlin", "githubactions"]
+        files = build.render(self.config | {"components": ["skills"], "skills": keys}, self.snapshot)
+        page = files["README.md"]
+        self.assertEqual(page.count("<picture>"), len(keys))
+        self.assertNotIn('width="148"', page)
+        for key in keys:
+            with self.subTest(key=key):
+                path = f"assets/skills-compact/{key}.svg"
+                self.assertIn(f'<source media="(max-width: 389px)" srcset="./{path}">', page)
+                compact = ET.fromstring(files[path])
+                wide = ET.fromstring(files[f"assets/icons/{key}.svg"])
+                self.assertEqual(wide.get("width"), "148")
+                self.assertLessEqual(int(compact.get("width")) * 2 + 4, 238)
+                self.assertEqual(compact.get("viewBox"), "0 0 112 80")
+                title = wide.findtext("{*}title")
+                self.assertIn(f'<img src="./assets/icons/{key}.svg" alt="{title}">', page)
+                self.assertEqual([e.text for e in compact.findall("{*}text")],
+                                 [e.text for e in wide.findall("{*}text")])
+                self.assertEqual([e.get("d") for e in compact.findall(".//{*}path")],
+                                 [e.get("d") for e in wide.findall(".//{*}path")])
+
+    def test_custom_skill_with_other_geometry_keeps_its_original_art(self):
+        files = {"assets/icons/other.svg": '<svg><title>A &amp; B</title></svg>'}
+        self.assertIn('width="148" alt="A &amp; B"', build.skill_card(files, "other"))
+        self.assertEqual(len(files), 1)
+
     def test_render_offline_with_local_images(self):
         with patch.object(projects.OPENER, "open", side_effect=AssertionError("Network")):
             files = build.render(self.config, self.snapshot)
