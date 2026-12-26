@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-{{digest}}'; base-uri 'none'; form-action 'none'">
+<title>{{user}} · GitScape</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #f2f5fa;
+  --dot: #d7deea;
+  --paper: #fff;
+  --ink: #1f2328;
+  --muted: #526176;
+  --line: #d9dfe7;
+  --link: #0969da;
+  --accent: #244dc0;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #080d16;
+  --dot: #1c2537;
+  --paper: #0d1117;
+  --ink: #e6edf3;
+  --muted: #a6b4c9;
+  --line: #303a49;
+  --link: #79b9ff;
+  --accent: #a4c3ff;
+}
+@media (prefers-color-scheme: dark) {
+  /* Keep the page legible when scripting is disabled. */
+  :root[data-theme="auto"] { color-scheme: dark; --canvas: #080d16; --dot: #1c2537;
+    --paper: #0d1117; --ink: #e6edf3; --muted: #a6b4c9; --line: #303a49; --link: #79b9ff; --accent: #a4c3ff }
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--canvas) radial-gradient(var(--dot) .8px,transparent 1px) center / 18px 18px;
+  font: 16px/1.5 system-ui,sans-serif;
+  color: var(--ink);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+nav, fieldset, .brand, label span { display: flex; align-items: center }
+nav { margin: auto; max-width: 1160px; padding: 12px 24px; gap: 16px }
+.brand { gap: 9px; margin-right: auto; min-width: 0 }
+.brand b { font: bold 18px ui-monospace,monospace; letter-spacing: -.7px }
+.brand small { color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.brand svg { flex: none }
+fieldset { padding: 3px; margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas) }
+legend, input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+label span {
+  cursor: pointer;
+  padding: 0 13px;
+  height: 34px;
+  line-height: 1;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 6px;
+  border-radius: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+label:hover span { color: var(--ink) }
+input:checked + span { background: var(--paper); color: var(--accent); box-shadow: 0 1px 4px #15285826,0 0 0 1px var(--line) }
+input:focus-visible + span, a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
+main {
+  max-width: 786px;
+  margin: 28px auto 56px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 6px 26px #14254b0c;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+main.narrow { max-width: 390px; padding: 16px }
+main > :first-child { margin-top: 0 }
+main > :last-child { margin-bottom: 0 }
+img { max-width: 100%; height: auto; vertical-align: middle }
+a { color: var(--link); text-decoration: none }
+a:hover { text-decoration: underline }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: 8px; font-size: 22px; margin: 28px 0 16px }
+summary { cursor: pointer }
+details { margin: 28px 0; font-size: 14px }
+sub { font-size: 13px; vertical-align: baseline }
+@media (prefers-reduced-motion: no-preference) {
+  label span { transition: background-color .12s, color .12s }
+}
+@media (max-width: 835px) {
+  main { margin: 16px auto; padding: 16px }
+  nav { padding: 10px 16px; gap: 10px }
+  label span { padding: 0 10px }
+}
+@media (max-width: 640px) {
+  nav { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 6px }
+  .brand { width: 100%; justify-content: center }
+  .brand svg { width: 22px; height: 22px }
+  .brand b { font-size: 16px }
+  label span { padding: 0 8px; gap: 4px }
+  main:not(.narrow) { margin: 0; border: none; border-radius: 0 }
+}
+@media (max-width: 390px) {
+  main.narrow { margin: 0; border: none; border-radius: 0 }
+  label span { padding: 0 7px }
+}
+@media (max-width: 359px) { label svg { display: none } }
+@media (max-height: 480px) { header { position: static } }
+@media (forced-colors: active) { input:checked + span { outline: 1px solid Highlight } }
+@media print { header { display: none } main { margin: auto; box-shadow: none; border: none } }
+</style>
+</head>
+<body>
+<header hidden>
+  <nav aria-label="预览设置">
+    <div class="brand">
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="#ffa449" d="M15 2h5v1h2v2h1v4h-1v2h-2v1h-5z"/>
+        <path fill="#6194ff" d="M1 17h2v-3h3v-4h3V6h4v4h3v4h3v3h3v4H1z"/>
+        <path fill="#e0f5ff" d="M9 6h4v4h3v3h-3v-2h-2v2H9v-2H6v-1h3z"/>
+        <path fill="#2753b6" d="M1 19h6v-2h4v-2h4v-2h4v3h2v2h2v4H1z"/>
+      </svg>
+      <b>GitScape</b><small>/ @{{user}}</small>
+    </div>
+    <fieldset>
+      <legend>预览宽度</legend>
+      <label><input type="radio" name="width" value="auto" checked><span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <rect x="1" y="2" width="14" height="10" rx="1.5"/><path d="M8 12v2M5 14h6"/>
+        </svg>自适应</span></label>
+      <label title="最大宽度 390 像素"><input type="radio" name="width" value="narrow"><span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <rect x="4" y="1" width="8" height="14" rx="1.5"/><path d="M7 12.5h2"/>
+        </svg>窄屏</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>预览主题</legend>
+      <label><input type="radio" name="theme" value="auto" checked><span>系统</span></label>
+      <label><input type="radio" name="theme" value="light"><span>浅色</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>深色</span></label>
+    </fieldset>
+  </nav>
+</header>
+<main>
+{{readme}}</main>
+<script>{{script}}</script>
+</body>
+</html>

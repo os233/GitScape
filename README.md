@@ -6,26 +6,34 @@
 </p>
 
 <h1 align="center">GitScape</h1>
-<p align="center">输入 GitHub 用户名，生成带有像素山水、贡献曲线和项目动态的个人主页。</p>
+<p align="center">输入 GitHub 用户名，生成一页像素山水、代表作和贡献曲线。</p>
 <p align="center">
-  <a href="#quickstart">本地试用</a> · <a href="#publish">自动发布</a> · <a href="#updates">自动升级</a> · <a href="#config">独立配置</a> · <a href="#gallery">组件一览</a> · <a href="#metrics">认证与统计</a> ·
-  <a href="./profile/README.md">完整示例</a> · <a href="https://github.com/os233/GitScape/actions/workflows/profile.yml">构建记录</a>
+  <strong><a href="#quickstart">生成我的主页</a></strong> · <a href="./profile/README.md">查看默认示例</a> ·
+  <a href="#featured">展示作品</a> · <a href="#publish">自动发布</a>
 </p>
 
-用 Python 3.11+ 标准库生成 Markdown 和独立 SVG。图片随仓库保存，浏览主页时无需访问外部统计服务。可以生成整页，也可以只取一张横幅或一组图表。
+用 Python 3.11+ 标准库生成 README 和 SVG。所有图片随仓库保存，访客无需连接第三方统计服务。
 
-[![GitScape 预览，左侧为桌面浅色，右侧为 390px 窄屏深色](./examples/preview.png)](https://github.com/os233/os233)
+[![GitScape 本地预览，支持切换主题和宽度。精选项目提供试用和文档入口](./examples/preview.png)](#quickstart)
 
-上图展示 [os233 的实际主页](https://github.com/os233)，配置和项目图标由[主页仓库](https://github.com/os233/os233/tree/main/.gitscape)维护。内置的 [octocat 示例](./profile/README.md) 展示只填用户名的效果。
+上图使用 [os233 的主页配置](https://github.com/os233/os233/tree/main/.gitscape)。顶部的宽度与主题切换仅在本地预览中显示。GitHub 上的 README 会根据屏幕宽度和配色偏好选择对应图片。
 
 <a id="quickstart"></a>
 ## 本地试用
 
-在终端运行下面的命令，把 **`octocat` 换成你的 GitHub 登录名**，无需填写 `@` 或网址。
+先用内置快照试一遍。克隆后可以离线预览，无需令牌。
 
 ```sh
 git clone https://github.com/os233/GitScape.git
 cd GitScape
+python -m gitscape --offline
+```
+
+打开 `profile/preview.html`，试试 **窄屏** 和 **深色**。窄屏模式把内容限制在 390 像素内，并加载紧凑版图表。切换设置不会改写文件。禁用 JavaScript 时仍可查看跟随系统的静态预览。
+
+准备生成自己的主页时，把下面的 **`octocat` 换成你的 GitHub 登录名**，无需填写 `@` 或网址。
+
+```sh
 python -m gitscape --user octocat
 ```
 
@@ -35,7 +43,7 @@ python -m gitscape --user octocat
 
 | 想做什么 | 在仓库根目录执行 |
 | --- | --- |
-| 不联网，先看内置主页 | 保持原配置，运行 `python -m gitscape --offline`，打开 `profile/preview.html` |
+| 离线预览作品优先的布局 | `python -m gitscape --config examples/custom/profile.toml --offline` |
 | 获取最新公开数据 | `python -m gitscape --user octocat --live` |
 | 从上次快照重新生成 | `python -m gitscape --user octocat --offline` |
 | 离线做一张横幅 | `python -m gitscape --user octocat --components banner --offline` |
@@ -44,6 +52,8 @@ python -m gitscape --user octocat
 | 自选技术卡片 | `python -m gitscape --user octocat --components banner,skills --skills python,kotlin` |
 
 使用 `--config`、`--components`、`--skills` 或 `--pinned-projects` 时，输出目录名带有组合后缀，以终端打印的路径为准。发布整页只需复制生成目录下的 `README.md` 和存在的 `assets/`。本地预览和缓存文件 `preview.html`、`snapshot.json` 无需上传。
+
+[配置文件](#config) · [组件一览](#gallery) · [自动升级](#updates) · [认证与统计](#metrics) · [构建记录](https://github.com/os233/GitScape/actions/workflows/profile.yml)
 
 <a id="publish"></a>
 ## 用 GitHub Actions 自动发布
@@ -188,13 +198,14 @@ uses: os233/GitScape@stable
 
 ```toml
 user = "octocat"
-components = ["banner", "signature", "intro", "skills", "projects", "activity", "metrics", "recent", "footer"]
+components = ["banner", "signature", "intro", "projects", "skills", "activity", "metrics", "recent", "footer"]
 intro = "写程序，也画小图标。"
 signature_lines = ["Hello, GitHub!", "Learning by building.", "One step at a time."]
 link_title = "我的博客 ↗"
 link_url = "https://example.org/"
 skills = ["python", "javascript", "kotlin", "githubactions"]
 pinned_projects = ["Hello-World", "Spoon-Knife"]
+project_layout = "showcase"
 project_icons = ["Hello-World"]
 footer_text = "See you on GitHub."
 
@@ -203,6 +214,9 @@ Hello-World = "Hello World"
 
 [captions]
 Hello-World = "我的第一个项目"
+
+[project_links]
+Hello-World = { label = "入门教程", url = "https://docs.github.com/zh/get-started/start-your-journey/hello-world" }
 ```
 
 | 要调整的内容 | 配置方法 |
@@ -212,6 +226,7 @@ Hello-World = "我的第一个项目"
 | 打字签名 | 在 `components` 中加入 `signature`。可选的 `signature_lines` 为三句可打印的 ASCII 文本，每句 1 到 29 个字符。减少动态效果时显示第一句 |
 | 技术卡片 | `skills` 使用 [art/skills](./art/skills) 中的文件名，省略 `.svg` |
 | 项目名称和简介 | 在 `[names]` 和 `[captions]` 下用原始仓库名作键。含点号的名称加引号，例如 `"octocat.github.io" = "博客"` |
+| 项目排版和入口 | `project_layout` 选择 `detailed` 或 `showcase`。`[project_links]` 为每个入选项目提供一个额外入口。[查看展示规则](#featured) |
 | 项目图标 | 把独立的 SVG 文件放进配置旁的 `icons/`，在 `project_icons` 列出仓库名。文件名大小写须与仓库一致，避免和技术卡片同名 |
 
 **配置与覆盖规则**　指定 `config` 后只读取这份 TOML。命令行或 Action 显式输入优先，其次是文件顶层，再其次是 `[profiles.小写登录名]` 中对应账号的配置，最后采用组件默认值。列表整项覆盖。多人共用仓库时，账号专属的子表也需带前缀，例如 `[profiles.octocat.captions]`。可参考[实际主页配置](https://github.com/os233/os233/blob/main/.gitscape/profile.toml)。
@@ -252,7 +267,14 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 <a id="featured"></a>
 ### 精选项目与自动补位
 
-[![精选项目的浅色和深色预览，GitScape 与 HuanMeow 置顶，其余四项自动补位](./examples/projects.png)](https://github.com/os233/os233#精选项目)
+[![精选项目的详细布局和作品布局，后者在项目名旁提供试用和文档链接](./examples/projects.png)](https://github.com/os233/os233#精选项目)
+
+| 布局 | 每个项目显示的内容 |
+| --- | --- |
+| `detailed`（默认） | 项目名、可选入口、置顶标记、动态日期和发布链接，下一行显示语言与简介 |
+| `showcase` | 项目名旁只留一个入口，下一行用正文字号显示简介。未配置入口时优先显示已有的发布链接 |
+
+项目名始终指向仓库。想让访客直接试用，可以在 `[project_links]` 中按仓库名添加简短的 `label` 和不含账号密码的 HTTPS 地址 `url`。如果配置按账号分组，使用 `[profiles.小写登录名.project_links]`。入口按仓库名匹配，忽略大小写，不会影响入选顺序、最近动态或统计。切换布局时无需重新获取数据。
 
 只想自动展示最近更新的项目，保留默认配置即可。要固定顺序，在工作流生成步骤的 `with` 中加入 `pinned_projects: Hello-World,Spoon-Knife`，或在[独立配置](#config)中设置 `pinned_projects`。命令行和 Action 的显式列表会覆盖文件里的置顶顺序。
 

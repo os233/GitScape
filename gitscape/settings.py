@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from .projects import FEATURED_LIMIT, REPO_NAME
+from .projects import FEATURED_LIMIT, REPO_NAME, project_links
 
 USER = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?")
 ART = Path(__file__).resolve().parents[1] / "art"
@@ -17,6 +17,8 @@ def resolve(raw, *, icon_dir=ART / "icons"):
     config = {"names": {}, "captions": {}, "project_icons": [], "skills": [], "pinned_projects": []}
     config.update(raw.get("profiles", {}).get(user.lower(), {}))
     config.update({k: v for k, v in raw.items() if k != "profiles"})
+    if config.get("project_layout", "detailed") not in ("detailed", "showcase"):
+        raise ValueError("Expected project_layout to be detailed or showcase")
     lines = config.setdefault("signature_lines", ["Hello, GitHub!", "Learning by building.", "One step at a time."])
     if not isinstance(lines, list) or len(lines) != 3 or any(
         not isinstance(line, str) or not re.fullmatch(r"[ -~]{1,29}", line) or not line.strip() for line in lines
@@ -48,6 +50,7 @@ def resolve(raw, *, icon_dir=ART / "icons"):
         raise ValueError(f"Invalid pinned_projects. Choose up to {FEATURED_LIMIT} repository names without owners")
     if len(set(map(str.casefold, pins))) != len(pins):
         raise ValueError("Duplicate entries in pinned_projects")
+    project_links(config.get("project_links", {}))
     if not config["components"]:
         raise ValueError("Choose at least one component")
     if "skills" in config["components"] and not config["skills"]:

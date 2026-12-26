@@ -1,5 +1,7 @@
 """Render from a public snapshot, without network or third-party libraries."""
+from base64 import b64encode
 from datetime import date
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -159,23 +161,12 @@ def serialize(obj):
 
 
 def preview(user, readme):
-    return f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
-<title>{user} · GitScape</title>
-<style>
-:root{{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--line:#d9dfe5;--link:#0969da}}
-@media(prefers-color-scheme:dark){{:root{{--bg:#0d1117;--fg:#e6edf3;--line:#30363d;--link:#79b9ff}}}}
-body{{margin:32px auto;padding:0 16px;max-width:744px;background:var(--bg);color:var(--fg);
-font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}}
-img{{max-width:100%;height:auto;vertical-align:middle}}a{{color:var(--link);text-decoration:none}}
-a:hover{{text-decoration:underline}}h2{{border-bottom:1px solid var(--line);padding:0 0 9px;font-size:22px;margin-top:28px}}
-summary{{cursor:pointer}}details{{margin:28px 0;font-size:14px}}sub{{font-size:13px;vertical-align:baseline}}
-</style></head><body>
-{readme}
-</body></html>
-"""
+    # Only the bundled controls may execute. Keep profile data out of the script and its hash.
+    page = (ART / "preview.html").read_text(encoding="utf-8")
+    script = (ART / "preview.js").read_text(encoding="utf-8")
+    digest = b64encode(sha256(script.encode("utf-8")).digest()).decode("ascii")
+    return (page.replace("{{digest}}", digest).replace("{{script}}", script)
+            .replace("{{user}}", escape(user)).replace("{{readme}}", readme))
 
 
 def write_profile(target: Path, files: dict[str, str]):
