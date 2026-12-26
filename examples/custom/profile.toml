@@ -1,11 +1,12 @@
 user = "octocat"
-components = ["banner", "signature", "intro", "skills", "projects", "activity", "metrics", "recent", "footer"]
+components = ["banner", "signature", "intro", "projects", "skills", "activity", "metrics", "recent", "footer"]
 intro = "写程序，也画小图标。"
 signature_lines = ["Hello, GitHub!", "Learning by building.", "One step at a time."]
 link_title = "我的博客 ↗"
 link_url = "https://example.org/"
 skills = ["python", "javascript", "kotlin", "githubactions"]
 pinned_projects = ["Hello-World", "Spoon-Knife"]
+project_layout = "showcase"
 project_icons = ["Hello-World"]
 footer_text = "See you on GitHub."
 
@@ -14,3 +15,6 @@ Hello-World = "Hello World"
 
 [captions]
 Hello-World = "我的第一个项目"
+
+[project_links]
+Hello-World = { label = "入门教程", url = "https://docs.github.com/zh/get-started/start-your-journey/hello-world" }

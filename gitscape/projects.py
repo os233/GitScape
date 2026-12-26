@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from urllib.error import HTTPError
 
 from .github import OPENER, api
@@ -55,6 +55,37 @@ def split_pins(names, pinned_projects):
     available = {name.casefold(): name for name in names}
     pinned = [available.pop(key) for key in map(str.casefold, pinned_projects) if key in available]
     return pinned, list(available.values())
+
+
+def project_links(entries: dict) -> dict:
+    """Validate configured destinations and index them by case-insensitive repository name."""
+    if not isinstance(entries, dict):
+        raise ValueError("Expected a project_links table")
+    links = {}
+    for name, entry in entries.items():
+        if not isinstance(name, str) or not REPO_NAME.fullmatch(name) or name in {".", ".."}:
+            raise ValueError("Invalid repository name in project_links")
+        key = name.casefold()
+        if key in links:
+            raise ValueError("Duplicate entries in project_links")
+        if not isinstance(entry, dict) or set(entry) != {"label", "url"}:
+            raise ValueError(f"Expected label and url in project_links.{name}")
+        label, url = entry["label"], entry["url"]
+        if not isinstance(label, str) or not label.strip() or not label.isprintable():
+            raise ValueError(f"Invalid label in project_links.{name}")
+        try:
+            target = urlsplit(url) if isinstance(url, str) else None
+            valid = (target and target.scheme == "https" and target.hostname
+                     and target.username is None and target.port != 0
+                     and url.isprintable() and not re.search(r'[\s\\<>"]', url)
+                     and re.fullmatch(r'(?:[\w-]+(?:\.[\w-]+)*\.?|\[[a-fA-F0-9:.]+\])(?::[0-9]+)?',
+                                      target.netloc))
+        except ValueError:  # Malformed host or port.
+            valid = False
+        if not valid:
+            raise ValueError(f"Expected an HTTPS URL in project_links.{name}")
+        links[key] = {"label": label.strip(), "url": url}
+    return links
 
 
 def read_public(owner: str, *, pinned_projects=()) -> tuple[list[dict], dict]:
@@ -205,6 +236,8 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
         e.date, e.repo.casefold()), reverse=True)
     order = [event.repo for event in items] + [name for name in names if results[name] is None]
     pinned, others = split_pins(order, config.get("pinned_projects", ()))
+    destinations = project_links(config.get("project_links", {}))
+    showcase = config.get("project_layout") == "showcase"
     links = []
     for repo in (pinned + others)[:FEATURED_LIMIT]:
         meta = by_name[repo]
@@ -213,16 +246,22 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
         if repo in config["project_icons"]:
             link = f'<img src="./assets/icons/{escape(repo)}.svg" width="22" alt="">&nbsp;'
         link += f'<strong><a href="https://github.com/{owner}/{escape(repo)}">{name}</a></strong>'
-        if repo in pinned:
+        if destination := destinations.get(repo.casefold()):
+            link += f' · <a href="{escape(destination["url"])}">{escape(destination["label"])} ↗</a>'
+        if not showcase and repo in pinned:
             link += ' <sub>置顶</sub>'
-        if results[repo]:
+        if not showcase and results[repo]:
             link += f' <sub>{results[repo].date:%m/%d}</sub>'
         release = meta["release"]
-        if release:
+        if release and not (showcase and destination):
             link += f' <sub><a href="{escape(release.url)}">{escape(release.title)}</a></sub>'
         caption = config["captions"].get(repo) or meta.get("description") or ""
-        subtitle = " · ".join(filter(None, (meta.get("language"), short_text(caption))))
-        links.append(f'{link}<br>\n  <sub>{escape(subtitle or "公开项目")}</sub>')
+        if showcase:
+            subtitle = escape(short_text(caption) or meta.get("language") or "公开项目")
+        else:
+            detail = " · ".join(filter(None, (meta.get("language"), short_text(caption))))
+            subtitle = f'<sub>{escape(detail or "公开项目")}</sub>'
+        links.append(f'{link}<br>\n  {subtitle}')
     lines = []
     for event in items[:RECENT_LIMIT]:
         name = escape(config["names"].get(event.repo, event.repo))
