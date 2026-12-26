@@ -250,7 +250,7 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 | `banner` | 像素山水横幅，自动适应用户名长度 | 本地 |
 | `intro` | 默认显示账号，可选简介和 HTTPS 链接 | 本地 |
 | `signature` | 三句英文动画签名，支持减少动态效果 | 本地，可选 |
-| `skills` | Python、JavaScript、Kotlin、GitHub Actions 技术卡片 | 本地，可选 |
+| `skills` | Python、JavaScript、Kotlin、GitHub Actions 技术卡片，窄屏自动切换为图标在上的布局 | 本地，可选 |
 | `activity` | 56 天贡献曲线、总量、活跃天数和峰值 | GitHub 公开贡献日历 |
 | `metrics` | GitScape 指数、开发统计和主要语言 | 公开日历、GraphQL 或 REST 搜索、仓库和动态 |
 | `projects` | 最多 6 个项目，支持置顶、自动补位、图标、简介和发布链接 | 自有公开仓库与动态 |
@@ -263,6 +263,8 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
   <img src="./art/skills/kotlin.svg" width="148" alt="Kotlin">
   <img src="./art/skills/githubactions.svg" width="148" alt="GitHub Actions">
 </p>
+
+在 389 像素及以下的视口，生成的主页使用 112 × 80 像素的技术卡片，方便在 320 像素手机上排成两列。更宽的视口沿用 148 × 54 像素的横版。手动复制这组卡片时，请保留 `<picture>` 标签和 `assets/icons/`、`assets/skills-compact/` 两个目录。
 
 <a id="featured"></a>
 ### 精选项目与自动补位

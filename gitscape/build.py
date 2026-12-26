@@ -13,6 +13,8 @@ from xml.etree import ElementTree
 from . import charts, data, projects, settings
 from .settings import ART
 
+ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
+
 
 def read_event(owner, name, raw):
     if raw is None:
@@ -84,6 +86,30 @@ def signature(lines):
     return files
 
 
+def skill_card(files, key):
+    """Stack the built-in icon and labels without shrinking them on small phones."""
+    path = f"assets/icons/{key}.svg"
+    card = ElementTree.fromstring(files[path])
+    title = escape(card.findtext("{*}title"))
+    image = f'<img src="./{path}" alt="{title}">'
+    icon = card.find("{*}g")
+    labels = card.findall("{*}text")
+    if card.get("viewBox") != "0 0 148 54" or icon is None or len(labels) != 2:
+        return f'  <img src="./{path}" width="148" alt="{title}">'
+
+    # GitHub leaves 238 px of content at 320 px. Two cards and a space fit.
+    card.attrib.update(width="112", height="80", viewBox="0 0 112 80")
+    icon.set("transform", "translate(40 4) scale(2)")
+    for label, y in zip(labels, ("53", "70")):
+        label.attrib.update(x="56", y=y)
+        label.set("text-anchor", "middle")
+    compact = f"assets/skills-compact/{key}.svg"
+    files[compact] = ElementTree.tostring(card, encoding="unicode") + "\n"
+    # Use each SVG's intrinsic width. A fixed img width overrides the selected source.
+    return (f'  <picture><source media="(max-width: 389px)" srcset="./{compact}">'
+            f'{image}</picture>')
+
+
 def render(config, snapshot, *, icon_dir=ART / "icons"):
     config = settings.resolve(config, icon_dir=icon_dir)
     user = config["user"]
@@ -131,12 +157,7 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
         result[f"assets/{path}"] = banner(markup, user) if "{{user}}" in markup else markup
 
     if "skills" in selected:
-        cards = []
-        for key in config["skills"]:
-            path = f"assets/icons/{key}.svg"
-            title = ElementTree.fromstring(result[path]).findtext("{*}title")
-            cards.append(f'  <img src="./{path}" width="148" alt="{escape(title)}">')
-        fields["skills"] = "\n".join(cards)
+        fields["skills"] = "\n".join(skill_card(result, key) for key in config["skills"])
     template = (ART / "profile.md").read_text(encoding="utf-8")
     blocks = re.split(r"<!-- component:(\w+) -->\n", template)
     sections = dict(zip(blocks[1::2], blocks[2::2]))
