@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from . import charts, data, projects, settings
+from . import charts, data, landscape, projects, settings
 from .settings import ART
 
 ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
@@ -99,7 +99,10 @@ def skill_card(files, key):
 
     # GitHub leaves 238 px of content at 320 px. Two cards and a space fit.
     card.attrib.update(width="112", height="80", viewBox="0 0 112 80")
-    icon.set("transform", "translate(40 4) scale(2)")
+    icon.set("transform", "translate(40 7) scale(2)")
+    for shape in card.findall("{*}path"):
+        if shape.get("class") == "plate":
+            shape.set("d", "M6 3H106V5H110V75H106V77H6V75H2V5H6z")
     for label, y in zip(labels, ("53", "70")):
         label.attrib.update(x="56", y=y)
         label.set("text-anchor", "middle")
@@ -138,6 +141,14 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
     if config.get("footer_text"):
         fields["footer_text"] = '<br>\n  <sub>' + escape(config["footer_text"]) + '</sub>'
 
+    if "waypoints" in selected:
+        fields["waypoints"] = landscape.waypoints(
+            result, user, selected, overrides=config["section_motifs"], links=config["waypoint_links"]
+        )
+    for section in landscape.SECTIONS:
+        if section in selected:
+            fields[f"{section}_heading"] = landscape.heading(section, config["section_motifs"])
+
     sources = []
     if "banner" in selected:
         sources.extend(ART.glob("horizon*.svg"))
@@ -163,6 +174,10 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
     sections = dict(zip(blocks[1::2], blocks[2::2]))
     body = "\n\n".join(sections[key].strip() for key in selected) + "\n"
     readme = re.sub(r"\{\{(\w+)\}\}", lambda m: fields[m[1]], body)
+    for key in sorted(landscape.MOTIFS):
+        path = landscape.mark_path(key)
+        if f'src="./{path}"' in readme:
+            result[path] = (landscape.ART / f"{key}.svg").read_text(encoding="utf-8")
     result["README.md"] = readme
     result["preview.html"] = preview(user, readme)
     for path, content in result.items():

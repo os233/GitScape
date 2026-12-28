@@ -10,6 +10,7 @@ import re
 from urllib.parse import quote, urlsplit
 from urllib.error import HTTPError
 
+from . import landscape
 from .github import OPENER, api
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,6 +246,8 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
         link = ""
         if repo in config["project_icons"]:
             link = f'<img src="./assets/icons/{escape(repo)}.svg" width="22" alt="">&nbsp;'
+        elif motif := config.get("project_motifs", {}).get(repo.casefold()):
+            link = f'<img src="./{landscape.mark_path(motif)}" width="16" height="16" alt="">&nbsp;'
         link += f'<strong><a href="https://github.com/{owner}/{escape(repo)}">{name}</a></strong>'
         if destination := destinations.get(repo.casefold()):
             link += f' · <a href="{escape(destination["url"])}">{escape(destination["label"])} ↗</a>'

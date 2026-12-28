@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" role="img" aria-labelledby="title desc">
+<title id="title">江舟</title><desc id="desc">斜帆、乌篷和船底一线水纹</desc>
+<g shape-rendering="crispEdges">
+  <path fill="#607f9c" d="M8 1h1v10H8zM1 10h2v1h10v-1h2v2h-1v1h-2v1H5v-1H3v-1H2v-1H1z"/>
+  <path fill="#d88649" d="M7 2h1v7H2V8h1V7h1V6h1V4h1V3h1z"/>
+  <path fill="#e9ba75" d="M6 4h1v1H6zM4 7h3v1H4z"/>
+  <path fill="#3b858b" d="M9 4h1v2h1v1h1v2h-3z"/>
+  <path fill="#8a87b1" d="M5 10h3V9h3v1h1v1H5z"/>
+  <path fill="#3b858b" d="M0 14h4v1H0zM7 15h5v1H7zM13 13h3v1h-3z"/>
+</g>
+</svg>

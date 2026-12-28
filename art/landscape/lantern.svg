@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" role="img" aria-labelledby="title desc">
+<title id="title">引灯</title><desc id="desc">石灯与小径的暖光</desc>
+<g shape-rendering="crispEdges">
+<path fill="#d38b51" d="M7 1h1v1H7zM6 2h1v1H6zM8 2h1v1H8zM8 7h1v1H8zM7 8h2v1H7zM6 9h3v1H6z"/>
+<path fill="#f3c989" d="M7 2h1v1H7zM6 7h2v1H6zM6 8h1v1H6z"/>
+<path fill="#607f9c" d="M5 3h5v1H5zM3 4h9v1H3zM5 6h1v1H5zM9 6h1v1H9zM5 7h1v1H5zM9 7h1v1H9zM5 8h1v1H5zM9 8h1v1H9zM5 9h1v1H5zM9 9h1v1H9zM4 10h7v1H4zM7 11h1v1H7zM7 12h1v1H7zM4 13h7v1H4z"/>
+<path fill="#507f99" d="M4 5h7v1H4zM6 11h1v1H6zM8 11h1v1H8zM6 12h1v1H6zM8 12h1v1H8z"/>
+<path fill="#3b858b" d="M2 14h2v1H2zM10 14h2v1H10z"/>
+</g>
+</svg>

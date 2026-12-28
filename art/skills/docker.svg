@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Docker · 容器工具</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#607f9c" d="M0 9h13V8h2V7h1v5h-1v1h-1v1H3v-1H2v-1H1v-1H0z"/>
+<path fill="#408a90" d="M1 6h3v2H1zM5 6h3v2H5zM9 6h3v2H9zM5 3h3v2H5z"/>
+<path fill="#97c6d3" d="M9 3h3v2H9zM3 10h6v1H3z"/>
+<path fill="#d88649" d="M6 0h3v2H6z"/>
+<path fill="#639bbf" d="M1 15h5v1H1zM9 15h5v1H9z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Docker</text>
+<text x="45" y="41" font-size="12" class="sub">容器工具</text>
+</svg>

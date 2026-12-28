@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Rust · 系统编程</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#a76650" d="M6 0h4v2h2V1h2v2h-1v2h2v1h1v4h-2v2h1v2h-2v-1h-2v2h-1v1H6v-2H4v1H2v-2h1v-2H1v-1H0V6h2V4H1V2h2v1h2V1h1z"/>
+<path fill="#d88b5e" d="M4 3h7v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h1z"/>
+<path fill="#443d58" d="M5 4h5v1h1v4h-1v1h1v1h1v1H9v-1H8v-1H7v2H5z"/>
+<path fill="#f1ce94" d="M7 6h2v2H7zM2 6h1v3H2z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Rust</text>
+<text x="45" y="41" font-size="12" class="sub">系统编程</text>
+</svg>

@@ -111,6 +111,13 @@ sub { font-size: 13px; vertical-align: baseline }
   label span { padding: 0 7px }
 }
 @media (max-width: 359px) { label svg { display: none } }
+/* Section links should land below the sticky toolbar, including its two-row phone layout. */
+@media (min-height: 481px) {
+  :root:has(header:not([hidden])) { scroll-padding-top: 5rem }
+}
+@media (min-height: 481px) and (max-width: 640px) {
+  :root:has(header:not([hidden])) { scroll-padding-top: 6.5rem }
+}
 @media (max-height: 480px) { header { position: static } }
 @media (forced-colors: active) { input:checked + span { outline: 1px solid Highlight } }
 @media print { header { display: none } main { margin: auto; box-shadow: none; border: none } }

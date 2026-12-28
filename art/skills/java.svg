@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Java · JVM 后端</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#d38b51" d="M8 1h1v1H8zM6 2h2v1H6zM7 3h2v1H7zM9 4h1v1H9z"/>
+<path fill="#7296ae" d="M3 5h8v1H3zM10 6h2v1H10zM11 7h1v1H11zM10 8h1v1H10zM2 11h11v1H2zM5 13h5v1H5z"/>
+<path fill="#607f9c" d="M3 6h1v1H3zM9 6h1v1H9zM3 7h1v1H3zM10 7h1v1H10zM3 8h1v1H3zM9 8h1v1H9zM4 9h1v1H4zM8 9h2v1H8zM5 10h3v1H5zM3 12h9v1H3z"/>
+<path fill="#aad0ce" d="M4 6h5v1H4zM4 7h6v1H4zM4 8h5v1H4zM5 9h3v1H5z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Java</text>
+<text x="45" y="41" font-size="12" class="sub">JVM 后端</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>C++ · 原生开发</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#607f9c" d="M3 2h7v2H4v1H3v6h1v1h6v2H3v-1H1v-1H0V4h1V3h2z"/>
+<path fill="#83b5d7" d="M3 2h7v1H3zM1 4h2v2H1z"/>
+<path fill="#408a90" d="M8 5h1v2h2v1H9v2H8V8H6V7h2z"/>
+<path fill="#d88649" d="M13 5h1v2h2v1h-2v2h-1V8h-2V7h2z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">C++</text>
+<text x="45" y="41" font-size="12" class="sub">原生开发</text>
+</svg>

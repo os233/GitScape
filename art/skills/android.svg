@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Android · 移动应用</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#3b858b" d="M5 1h1v1H5zM10 1h1v1H10zM6 2h1v1H6zM9 2h1v1H9zM4 3h8v1H4zM3 4h10v1H3zM2 5h2v1H2zM5 5h4v1H5zM10 5h4v1H10zM2 6h12v1H2zM1 8h1v1H1zM3 8h10v1H3zM14 8h1v1H14zM1 9h1v1H1zM3 9h10v1H3zM14 9h1v1H14zM1 10h1v1H1zM3 10h10v1H3zM14 10h1v1H14zM1 11h1v1H1zM3 11h10v1H3zM14 11h1v1H14zM3 12h10v1H3zM4 13h2v1H4zM10 13h2v1H10zM4 14h2v1H4zM10 14h2v1H10z"/>
+<path fill="#aad0ce" d="M4 5h1v1H4zM9 5h1v1H9z"/>
+<path fill="#607f9c" d="M2 7h12v1H2z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Android</text>
+<text x="45" y="41" font-size="12" class="sub">移动应用</text>
+</svg>
