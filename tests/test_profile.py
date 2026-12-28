@@ -97,8 +97,12 @@ class ProfileBuild(unittest.TestCase):
                 self.assertIn(f'<img src="./assets/icons/{key}.svg" alt="{title}">', page)
                 self.assertEqual([e.text for e in compact.findall("{*}text")],
                                  [e.text for e in wide.findall("{*}text")])
-                self.assertEqual([e.get("d") for e in compact.findall(".//{*}path")],
-                                 [e.get("d") for e in wide.findall(".//{*}path")])
+                self.assertEqual([e.get("d") for e in compact.find("{*}g")],
+                                 [e.get("d") for e in wide.find("{*}g")])
+                self.assertEqual(wide.find("{*}path[@class='plate']").get("d"),
+                                 "M6 3H142V5H146V49H142V51H6V49H2V5H6z")
+                self.assertEqual(compact.find("{*}path[@class='plate']").get("d"),
+                                 "M6 3H106V5H110V75H106V77H6V75H2V5H6z")
 
     def test_custom_skill_with_other_geometry_keeps_its_original_art(self):
         files = {"assets/icons/other.svg": '<svg><title>A &amp; B</title></svg>'}

@@ -1,6 +1,7 @@
 """Resolve profile settings before reading any remote data."""
 import re
 from pathlib import Path
+from unicodedata import east_asian_width
 
 from . import landscape
 from .projects import FEATURED_LIMIT, REPO_NAME, project_links
@@ -65,6 +66,34 @@ def resolve(raw, *, icon_dir=ART / "icons"):
             raise ValueError("Duplicate repository in project_motifs")
         normalized[repo.casefold()] = motif
     config["project_motifs"] = normalized
+    overrides = config.get("section_motifs", {})
+    if not isinstance(overrides, dict) or any(
+        key not in landscape.SECTIONS or not isinstance(motif, str) or motif not in landscape.MOTIFS
+        for key, motif in overrides.items()
+    ):
+        raise ValueError("Expected section_motifs to map activity, metrics or projects to bundled motifs")
+    config["section_motifs"] = overrides
+
+    links = config.get("waypoint_links", [])
+    if not isinstance(links, list) or len(links) > 3:
+        raise ValueError("Expected up to three waypoint_links")
+    validated, seen = [], set()
+    for i, item in enumerate(links, 1):
+        if (not isinstance(item, dict) or set(item) != {"label", "url", "motif"}
+                or not isinstance(item["motif"], str) or item["motif"] not in landscape.MOTIFS):
+            raise ValueError("Expected label, url and bundled motif in waypoint_links")
+        # Reuse the existing portable project's HTTPS destination validation.
+        try:
+            entry = project_links({f"link-{i}": {"label": item["label"], "url": item["url"]}})[f"link-{i}"]
+        except ValueError as error:
+            raise ValueError(f"Invalid waypoint_links entry {i}") from error
+        if sum(2 if east_asian_width(c) in ("W", "F") else 1 for c in entry["label"]) > 8:
+            raise ValueError("Keep waypoint_links labels within eight display columns (four Chinese characters)")
+        if entry["url"] in seen:
+            raise ValueError("Duplicate waypoint_links destination")
+        seen.add(entry["url"])
+        validated.append(entry | {"motif": item["motif"]})
+    config["waypoint_links"] = validated
     project_links(config.get("project_links", {}))
     if not config["components"]:
         raise ValueError("Choose at least one component")

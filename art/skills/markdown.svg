@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Markdown · 文档写作</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#607f9c" d="M1 1h14v1H1zM1 2h1v1H1zM14 2h1v1H14zM1 3h1v1H1zM14 3h1v1H14zM1 4h1v1H1zM14 4h1v1H14zM1 5h1v1H1zM3 5h1v1H3zM7 5h1v1H7zM9 5h1v1H9zM14 5h1v1H14zM1 6h1v1H1zM3 6h2v1H3zM6 6h2v1H6zM9 6h1v1H9zM14 6h1v1H14zM1 7h1v1H1zM3 7h1v1H3zM5 7h1v1H5zM7 7h1v1H7zM9 7h1v1H9zM14 7h1v1H14zM1 8h1v1H1zM3 8h1v1H3zM7 8h1v1H7zM9 8h1v1H9zM14 8h1v1H14zM1 9h1v1H1zM3 9h1v1H3zM7 9h1v1H7zM9 9h1v1H9zM14 9h1v1H14zM1 10h1v1H1zM14 10h1v1H14zM1 11h1v1H1zM14 11h1v1H14zM1 12h14v1H1z"/>
+<path fill="#aad0ce" d="M2 2h12v1H2zM2 3h10v1H2zM13 3h1v1H13zM2 4h12v1H2zM2 5h1v1H2zM4 5h3v1H4zM8 5h1v1H8zM10 5h4v1H10zM2 6h1v1H2zM5 6h1v1H5zM8 6h1v1H8zM10 6h4v1H10zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6zM8 7h1v1H8zM10 7h4v1H10zM2 8h1v1H2zM4 8h3v1H4zM8 8h1v1H8zM10 8h1v1H10zM12 8h2v1H12zM2 9h1v1H2zM4 9h3v1H4zM8 9h1v1H8zM10 9h1v1H10zM12 9h2v1H12zM2 10h8v1H2zM13 10h1v1H13zM2 11h9v1H2zM12 11h2v1H12z"/>
+<path fill="#7296ae" d="M12 3h1v1H12z"/>
+<path fill="#3b858b" d="M11 8h1v1H11zM11 9h1v1H11zM10 10h3v1H10zM11 11h1v1H11z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Markdown</text>
+<text x="45" y="41" font-size="12" class="sub">文档写作</text>
+</svg>

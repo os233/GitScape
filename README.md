@@ -47,6 +47,7 @@ python -m gitscape --user octocat
 | 获取最新公开数据 | `python -m gitscape --user octocat --live` |
 | 从上次快照重新生成 | `python -m gitscape --user octocat --offline` |
 | 离线做一张横幅 | `python -m gitscape --user octocat --components banner --offline` |
+| 离线打开图鉴、导出独立技术图标 | `python -m gitscape.catalog` |
 | 单独生成山行路标，无需快照 | `python -m gitscape --user octocat --components waypoints --offline` |
 | 只生成贡献图和统计 | `python -m gitscape --user octocat --components activity,metrics` |
 | 置顶两个项目，其余自动补位 | `python -m gitscape --user octocat --pinned-projects Hello-World,Spoon-Knife --live` |
@@ -204,11 +205,19 @@ intro = "写程序，也画小图标。"
 signature_lines = ["Hello, GitHub!", "Learning by building.", "One step at a time."]
 link_title = "我的博客 ↗"
 link_url = "https://example.org/"
-skills = ["python", "typescript", "cpp", "git", "githubactions", "docker"]
+skills = ["python", "typescript", "cpp", "react", "android", "docker"]
 pinned_projects = ["Hello-World", "Spoon-Knife"]
 project_layout = "showcase"
 project_icons = ["Hello-World"]
 footer_text = "See you on GitHub."
+
+waypoint_links = [
+    { label = "文档", url = "https://docs.github.com/", motif = "bamboo" },
+    { label = "示例站", url = "https://example.org/", motif = "moon" },
+]
+
+[section_motifs]
+projects = "lantern"
 
 [names]
 Hello-World = "Hello World"
@@ -231,6 +240,7 @@ Spoon-Knife = "ferry"
 | 技术卡片 | `skills` 使用 [art/skills](./art/skills) 中的文件名，省略 `.svg` |
 | 项目名称和简介 | 在 `[names]` 和 `[captions]` 下用原始仓库名作键。含点号的名称加引号，例如 `"octocat.github.io" = "博客"` |
 | 项目排版和入口 | `project_layout` 选择 `detailed` 或 `showcase`。`[project_links]` 为每个入选项目提供一个额外入口。[查看展示规则](#featured) |
+| 路标与章节纹样 | 在 `components` 加入 `waypoints`；可选 `waypoint_links`（最多 3 个 HTTPS 链接）和 `[section_motifs]`，为活动、统计或项目挑选纹样 |
 | 山水纹样 | 在 `[project_motifs]` 中填写仓库名与[纹样 ID](./art/README.md)。不用提供文件；同一仓库仍优先使用自定义图标 |
 | 项目图标 | 把独立的 SVG 文件放进配置旁的 `icons/`，在 `project_icons` 列出仓库名。文件名大小写须与仓库一致，避免和技术卡片同名 |
 
@@ -255,8 +265,8 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 | `banner` | 像素山水横幅，自动适应用户名长度 | 本地 |
 | `intro` | 默认显示账号，可选简介和 HTTPS 链接 | 本地 |
 | `signature` | 三句英文动画签名，支持减少动态效果 | 本地，可选 |
-| `waypoints` | 山行路标：按组件顺序跳到精选项目、开发动态或开发统计；独立使用时跳到仓库和贡献日历 | 本地，可选 |
-| `skills` | 10 张技术卡片，覆盖编程语言、构建和交付工具；窄屏自动切换为图标在上的布局 | 本地，可选 |
+| `waypoints` | 山行路标：章节锚点、可选自定义 HTTPS 入口；独立使用时提供指定入口或默认仓库和贡献日历 | 本地，可选 |
+| `skills` | 18 张技术卡片，覆盖编程语言、构建和交付工具；窄屏自动切换为图标在上的布局 | 本地，可选 |
 | `activity` | 56 天贡献曲线、总量、活跃天数和峰值 | GitHub 公开贡献日历 |
 | `metrics` | GitScape 指数、开发统计和主要语言 | 公开日历、GraphQL 或 REST 搜索、仓库和动态 |
 | `projects` | 最多 6 个项目，支持置顶、自动补位、图标、简介和发布链接 | 自有公开仓库与动态 |
@@ -270,7 +280,7 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
   <img src="./art/skills/githubactions.svg" width="148" alt="GitHub Actions">
 </p>
 
-[像素山水图鉴：查看六枚山水纹样、十张技术卡和路标用法 →](./art/README.md)
+[像素山水图鉴：查看九枚山水纹样、18 张技术卡、独立像素图标和路标用法 →](./art/README.md)
 
 在 389 像素及以下的视口，生成的主页使用 112 × 80 像素的技术卡片，方便在 320 像素手机上排成两列。更宽的视口沿用 148 × 54 像素的横版。手动复制这组卡片时，请保留 `<picture>` 标签和 `assets/icons/`、`assets/skills-compact/` 两个目录。
 

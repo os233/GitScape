@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Shell · 终端脚本</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#233744}.sub{fill:#52646b}
+.plate{fill:#edf3f0;stroke:#c5d3ce}
+@media(prefers-color-scheme:dark){text{fill:#edf3f2}.sub{fill:#b3c8c8}.plate{fill:#1c2b33;stroke:#40565d}}
+</style>
+<path class="plate" shape-rendering="crispEdges" d="M6 3H142V5H146V49H142V51H6V49H2V5H6z"/>
+<g transform="translate(7 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#607f9c" d="M1 1h14v1H1zM1 2h1v1H1zM14 2h1v1H14zM1 3h1v1H1zM4 3h1v1H4zM6 3h1v1H6zM8 3h1v1H8zM10 3h1v1H10zM14 3h1v1H14zM1 4h14v1H1zM1 5h1v1H1zM14 5h1v1H14zM1 6h1v1H1zM14 6h1v1H14zM1 7h1v1H1zM14 7h1v1H14zM1 8h1v1H1zM14 8h1v1H14zM1 9h1v1H1zM14 9h1v1H14zM1 10h1v1H1zM14 10h1v1H14zM1 11h1v1H1zM14 11h1v1H14zM1 12h14v1H1z"/>
+<path fill="#7296ae" d="M2 2h12v1H2zM2 3h1v1H2zM11 3h3v1H11z"/>
+<path fill="#aad0ce" d="M3 3h1v1H3zM5 3h1v1H5zM7 3h1v1H7zM9 3h1v1H9zM3 6h1v1H3zM4 7h2v1H4zM6 8h2v1H6zM4 9h2v1H4zM3 10h1v1H3z"/>
+<path fill="#344a62" d="M2 5h12v1H2zM2 6h1v1H2zM4 6h10v1H4zM2 7h2v1H2zM6 7h8v1H6zM2 8h4v1H2zM8 8h6v1H8zM2 9h2v1H2zM6 9h8v1H6zM2 10h1v1H2zM4 10h4v1H4zM12 10h2v1H12zM2 11h12v1H2z"/>
+<path fill="#3b858b" d="M8 10h4v1H8z"/>
+</g>
+<text x="45" y="24" font-size="14" font-weight="650">Shell</text>
+<text x="45" y="41" font-size="12" class="sub">终端脚本</text>
+</svg>

@@ -4,11 +4,19 @@ intro = "写程序，也画小图标。"
 signature_lines = ["Hello, GitHub!", "Learning by building.", "One step at a time."]
 link_title = "我的博客 ↗"
 link_url = "https://example.org/"
-skills = ["python", "typescript", "cpp", "git", "githubactions", "docker"]
+skills = ["python", "typescript", "cpp", "react", "android", "docker"]
 pinned_projects = ["Hello-World", "Spoon-Knife"]
 project_layout = "showcase"
 project_icons = ["Hello-World"]
 footer_text = "See you on GitHub."
+
+waypoint_links = [
+    { label = "文档", url = "https://docs.github.com/", motif = "bamboo" },
+    { label = "示例站", url = "https://example.org/", motif = "moon" },
+]
+
+[section_motifs]
+projects = "lantern"
 
 [names]
 Hello-World = "Hello World"

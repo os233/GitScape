@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from gitscape import build, data, landscape, projects, settings
+from gitscape import build, catalog, data, landscape, projects, settings
 from gitscape.__main__ import main
 
 
@@ -39,7 +39,8 @@ class LandscapeKit(unittest.TestCase):
 
     def test_catalog_skill_cards_keep_icon_geometry_in_both_layouts(self):
         keys = sorted(p.stem for p in (settings.ART / "skills").glob("*.svg"))
-        self.assertTrue({"python", "javascript", "kotlin", "githubactions", "cpp", "typescript", "rust", "go", "git", "docker"} <= set(keys))
+        self.assertEqual(set(keys), {key for group in catalog.GROUPS.values() for key in group})
+        self.assertEqual(len(keys), 18)
         files = build.render(dict(user=self.user, components=["skills"], skills=keys), {"user": self.user})
         for key in keys:
             with self.subTest(key=key):
@@ -48,6 +49,7 @@ class LandscapeKit(unittest.TestCase):
                 self.assertEqual(wide.get("viewBox"), "0 0 148 54")
                 self.assertEqual(slim.get("viewBox"), "0 0 112 80")
                 self.assertEqual([p.attrib for p in wide.find("{*}g")], [p.attrib for p in slim.find("{*}g")])
+                self.assertNotEqual(wide.find("{*}path[@class='plate']").get("d"), slim.find("{*}path[@class='plate']").get("d"))
                 self.assertEqual([t.text for t in wide.findall("{*}text")], [t.text for t in slim.findall("{*}text")])
                 self.assertIn(f'<source media="(max-width: 389px)" srcset="./assets/skills-compact/{key}.svg">', files["README.md"])
 
@@ -117,3 +119,65 @@ class LandscapeKit(unittest.TestCase):
             self.assertIn("https://github.com/users/mock-owner/contributions", page)
             self.assertNotIn('href="#', page)
             self.assertEqual(len(list((output / "assets").rglob("*.svg"))), 4)
+
+    def test_section_motif_keeps_heading_and_link_matched(self):
+        config = dict(user=self.user, components=["waypoints", "projects"], section_motifs={"projects": "lantern"})
+        files = build.render(config, self.example)
+        self.assertIn('src="./assets/landscape/lantern.svg" width="32" height="32"', files["README.md"])
+        self.assertNotIn("assets/landscape/pavilion.svg", files)
+        embedded = ET.fromstring(files["assets/waypoints/projects-dark.svg"]).find("{*}g/{*}g")
+        source = ET.fromstring(files["assets/landscape/lantern.svg"]).find("{*}g")
+        self.assertEqual([p.attrib for p in embedded], [p.attrib for p in source])
+        for invalid in ([], {"bogus": "moon"}, {"projects": "../moon"}, {"projects": []}):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "section_motifs"):
+                settings.resolve(dict(user=self.user, section_motifs=invalid))
+
+    def test_external_waypoints_are_local_and_escape_text_and_destination(self):
+        config = dict(user=self.user, components=["waypoints"],
+                      waypoint_links=[{"label": 'A<&"', "url": "https://example.org/?a=1&b=2", "motif": "bamboo"}])
+        files = build.render(config, {"user": self.user})
+        page = files["README.md"]
+        self.assertIn('href="https://example.org/?a=1&amp;b=2"', page)
+        self.assertIn('alt="A&lt;&amp;&quot;"', page)
+        self.assertNotIn("tab=repositories", page)
+        sign = ET.fromstring(files["assets/waypoints/link-1-light.svg"])
+        self.assertEqual(sign.findtext("{*}title"), 'A<&"')
+        self.assertLessEqual(float(sign.find(".//{*}text").get("textLength")), 59)
+        self.assertFalse(any(el.tag.endswith(("script", "image", "foreignObject", "use")) for el in sign.iter()))
+        self.assertEqual(set(files), {"snapshot.json", "README.md", "preview.html",
+                                      "assets/waypoints/link-1-light.svg", "assets/waypoints/link-1-dark.svg"})
+        # Stored preferences do not add a component to someone's default layout.
+        self.assertNotIn("waypoints", settings.resolve(config | {"components": ["intro"]})["components"])
+
+    def test_waypoint_validation_rejects_bad_links_and_labels(self):
+        valid = {"label": "使用文档", "url": "https://example.org/", "motif": "moon"}
+        invalid = [valid | {"url": url} for url in ("http://example.org", "javascript:alert(1)",
+                    "https://user:pass@example.org", 'https://example.org/\u000a', 'https://example.org/"x',
+                    "https://example.org:0", "https://example.org:99999", "https://example.org\\path")]
+        invalid.extend([valid | {"label": "超过四个汉字"}, valid | {"label": " "},
+                        valid | {"motif": "../bamboo"}, valid | {"other": "foo"}, {"url": valid["url"]}])
+        for entries in [[link] for link in invalid] + [[valid, valid], [valid] * 4, {}]:
+            with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, "waypoint_links"):
+                settings.resolve(dict(user=self.user, waypoint_links=entries))
+
+    def test_catalog_is_exhaustive_and_self_contained(self):
+        self.assertEqual(set(catalog.MARKS), landscape.MOTIFS)
+        with patch.object(data, "collect", side_effect=AssertionError("Catalog may not query network")):
+            first, second = catalog.render(), catalog.render()
+        self.assertEqual(first, second)
+        self.assertEqual(first.count("data:image/svg+xml;base64,"), 68)
+        self.assertNotIn('src="https:', first)
+        self.assertNotIn("<script", first)
+
+    def test_standalone_technology_glyphs_preserve_original_shapes(self):
+        for group in catalog.GROUPS.values():
+            for key in group:
+                with self.subTest(key=key):
+                    svg = ET.fromstring(catalog.glyph_svg(key))
+                    wide = ET.parse(settings.ART / "skills" / f"{key}.svg").getroot()
+                    self.assertEqual(svg.get("viewBox"), "0 0 16 16")
+                    self.assertEqual(svg.findtext("{*}title"), wide.findtext("{*}title"))
+                    self.assertEqual([p.attrib for p in svg.find("{*}g")], [p.attrib for p in wide.find("{*}g")])
+                    self.assertNotIn("transform", svg.find("{*}g").attrib)
+        with self.assertRaises(ValueError):
+            catalog.glyph_svg("../landscape/pine")
