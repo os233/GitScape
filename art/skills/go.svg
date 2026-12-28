@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Go · 并发服务</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#243150}.sub{fill:#485267}
+@media(prefers-color-scheme:dark){text{fill:#f1f3f8}.sub{fill:#c0c8d8}}
+</style>
+<g transform="translate(4 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#408a90" d="M6 6h2V5h3V4h3V3h2v2h-1v2h-1v2h-1v3h-1v2h-1v-2H9v-2H6V9H4V8H2V7h3V6z"/>
+<path fill="#96cdd3" d="M5 7h2V6h3V5h3v1h-2v1H9v1H5z"/>
+<path fill="#516b90" d="M7 10h2V9h2V8h1v1h-1v1h-1v2H9v2H8v-2H7z"/>
+<path fill="#d88649" d="M1 3h4v1H1zM0 11h4v1H0zM2 13h3v1H2z"/>
+</g>
+<text x="43" y="24" font-size="14" font-weight="650">Go</text>
+<text x="43" y="41" font-size="12" class="sub">并发服务</text>
+</svg>

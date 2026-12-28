@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>Git · 版本管理</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#243150}.sub{fill:#485267}
+@media(prefers-color-scheme:dark){text{fill:#f1f3f8}.sub{fill:#c0c8d8}}
+</style>
+<g transform="translate(4 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#516b90" d="M4 3h2v9H4zM6 8h2V7h2V5h2v3h-1v1H9v1H6z"/>
+<path fill="#d88649" d="M3 0h4v1h1v3H7v1H3V4H2V1h1z"/>
+<path fill="#408a90" d="M10 2h3v1h1v3h-1v1h-3V6H9V3h1zM3 10h4v1h1v3H7v1H3v-1H2v-3h1z"/>
+<path fill="#edf0d7" d="M4 1h2v2H4zM11 3h1v2h-1zM4 11h2v2H4z"/>
+</g>
+<text x="43" y="24" font-size="14" font-weight="650">Git</text>
+<text x="43" y="41" font-size="12" class="sub">版本管理</text>
+</svg>

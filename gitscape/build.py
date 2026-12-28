@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from . import charts, data, projects, settings
+from . import charts, data, landscape, projects, settings
 from .settings import ART
 
 ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
@@ -138,6 +138,12 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
     if config.get("footer_text"):
         fields["footer_text"] = '<br>\n  <sub>' + escape(config["footer_text"]) + '</sub>'
 
+    if "waypoints" in selected:
+        fields["waypoints"] = landscape.waypoints(result, user, selected)
+    for section in landscape.SECTIONS:
+        if section in selected:
+            fields[f"{section}_heading"] = landscape.heading(section)
+
     sources = []
     if "banner" in selected:
         sources.extend(ART.glob("horizon*.svg"))
@@ -163,6 +169,10 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
     sections = dict(zip(blocks[1::2], blocks[2::2]))
     body = "\n\n".join(sections[key].strip() for key in selected) + "\n"
     readme = re.sub(r"\{\{(\w+)\}\}", lambda m: fields[m[1]], body)
+    for key in sorted(landscape.MOTIFS):
+        path = landscape.mark_path(key)
+        if f'src="./{path}"' in readme:
+            result[path] = (landscape.ART / f"{key}.svg").read_text(encoding="utf-8")
     result["README.md"] = readme
     result["preview.html"] = preview(user, readme)
     for path, content in result.items():

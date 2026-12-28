@@ -7,7 +7,7 @@
 
 <p align="center">@octocat</p>
 
-<h2 align="center">开发动态</h2>
+<h2 align="center"><a name="gitscape-activity"></a><img src="./assets/landscape/falls.svg" width="24" height="24" alt=""> 开发动态</h2>
 
 <p align="center">
   <picture>
@@ -18,7 +18,7 @@
   </picture>
 </p>
 
-<h2 align="center">开发统计</h2>
+<h2 align="center"><a name="gitscape-metrics"></a><img src="./assets/landscape/summit.svg" width="24" height="24" alt=""> 开发统计</h2>
 
 <p align="center">
   <picture>
@@ -31,7 +31,7 @@
 
 <p align="center"><sub>GitScape 活跃指数 · <a href="./assets/rank-snapshot.json">查看分项得分</a></sub></p>
 
-<h2 align="center">精选项目</h2>
+<h2 align="center"><a name="gitscape-projects"></a><img src="./assets/landscape/pavilion.svg" width="24" height="24" alt=""> 精选项目</h2>
 
 <p align="center">
   <strong><a href="https://github.com/octocat/test-repo1">test-repo1</a></strong> <sub>08/11</sub> <sub><a href="https://github.com/octocat/test-repo1/releases/tag/1.0">发布 1.0</a></sub><br>

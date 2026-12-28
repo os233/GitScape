@@ -2,11 +2,12 @@
 import re
 from pathlib import Path
 
+from . import landscape
 from .projects import FEATURED_LIMIT, REPO_NAME, project_links
 
 USER = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?")
 ART = Path(__file__).resolve().parents[1] / "art"
-COMPONENTS = ("banner", "signature", "intro", "skills", "activity", "metrics", "projects", "recent", "footer")
+COMPONENTS = ("banner", "signature", "intro", "waypoints", "skills", "activity", "metrics", "projects", "recent", "footer")
 DYNAMIC = {"activity", "metrics", "projects", "recent"}
 
 
@@ -25,7 +26,9 @@ def resolve(raw, *, icon_dir=ART / "icons"):
     ):
         raise ValueError("Expected three signature_lines of 1-29 printable ASCII characters each")
     if "components" not in config:
-        config["components"] = [c for c in COMPONENTS if c != "signature" and (c != "skills" or config["skills"])]
+        config["components"] = [
+            c for c in COMPONENTS if c not in ("signature", "waypoints") and (c != "skills" or config["skills"])
+        ]
     # A project icon must be a regular file directly inside the config's icons directory.
     icon_root = icon_dir.parent.resolve() / icon_dir.name
     icons = {p.stem for p in icon_dir.glob("*.svg")
@@ -50,6 +53,18 @@ def resolve(raw, *, icon_dir=ART / "icons"):
         raise ValueError(f"Invalid pinned_projects. Choose up to {FEATURED_LIMIT} repository names without owners")
     if len(set(map(str.casefold, pins))) != len(pins):
         raise ValueError("Duplicate entries in pinned_projects")
+    motifs = config.get("project_motifs", {})
+    if not isinstance(motifs, dict):
+        raise ValueError("Expected project_motifs to map repository names to bundled motifs")
+    normalized = {}
+    for repo, motif in motifs.items():
+        if (not isinstance(repo, str) or not REPO_NAME.fullmatch(repo) or repo in {".", ".."}
+                or not isinstance(motif, str) or motif not in landscape.MOTIFS):
+            raise ValueError("Invalid project_motifs: use a repository name and a bundled motif")
+        if repo.casefold() in normalized:
+            raise ValueError("Duplicate repository in project_motifs")
+        normalized[repo.casefold()] = motif
+    config["project_motifs"] = normalized
     project_links(config.get("project_links", {}))
     if not config["components"]:
         raise ValueError("Choose at least one component")

@@ -18,13 +18,16 @@
 <!-- component:intro -->
 {{intro}}
 
+<!-- component:waypoints -->
+{{waypoints}}
+
 <!-- component:skills -->
 <p align="center">
 {{skills}}
 </p>
 
 <!-- component:activity -->
-<h2 align="center">开发动态</h2>
+{{activity_heading}}
 
 <p align="center">
   <picture>
@@ -36,7 +39,7 @@
 </p>
 
 <!-- component:metrics -->
-<h2 align="center">开发统计</h2>
+{{metrics_heading}}
 
 <p align="center">
   <picture>
@@ -50,7 +53,7 @@
 <p align="center"><sub>GitScape 活跃指数 · <a href="./assets/rank-snapshot.json">查看分项得分</a></sub></p>
 
 <!-- component:projects -->
-<h2 align="center">精选项目</h2>
+{{projects_heading}}
 
 {{nav}}
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 54" width="148" height="54" role="img">
+<title>TypeScript · 类型系统</title>
+<style>
+text{font-family:system-ui,sans-serif;fill:#243150}.sub{fill:#485267}
+@media(prefers-color-scheme:dark){text{fill:#f1f3f8}.sub{fill:#c0c8d8}}
+</style>
+<g transform="translate(4 11) scale(2)" shape-rendering="crispEdges">
+<path fill="#455f92" d="M2 1h10v1h2v1h1v11h-1v1H1v-1H0V3h2z"/>
+<path fill="#639bbf" d="M2 2h9v2h3v8H2z"/>
+<path fill="#bddeeb" d="M3 4h6v1H3z"/>
+<path fill="#edf6f7" d="M2 7h5v1H5v4H4V8H2zM9 7h4v1h-3v1h2v1h1v2H9v-1h3v-1h-2V9H9z"/>
+<path fill="#d99b62" d="M11 1h1v1h2v1h1v1h-3V3h-1z"/>
+</g>
+<text x="43" y="24" font-size="14" font-weight="650">TypeScript</text>
+<text x="43" y="41" font-size="12" class="sub">类型系统</text>
+</svg>
