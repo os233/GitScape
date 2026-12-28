@@ -16,6 +16,7 @@ from .github import OPENER, api
 ROOT = Path(__file__).resolve().parents[1]
 FEATURED_LIMIT = 6
 RECENT_LIMIT = 8
+PROJECT_COMPONENTS = frozenset({"projects", "recent", "project_cards", "changelog"})
 # Bound cross-repository API usage; most candidates need one commit page.
 CANDIDATE_LIMIT = 12
 COMMIT_PAGE_SIZE = 100
@@ -228,20 +229,26 @@ def digest(owner: str, feeds: dict) -> list[dict]:
     return records
 
 
-def render(config: dict, records: list[dict]) -> tuple[str, str]:
-    owner = config["user"]
+def selection(records, pinned_projects=()):
+    """The same featured order and public milestone list for every view."""
     names = [row["name"] for row in records]
     by_name = {row["name"]: row for row in records}
     results = {row["name"]: row["event"] for row in records}
     items = sorted((event for event in results.values() if event), key=lambda e: (
         e.date, e.repo.casefold()), reverse=True)
     order = [event.repo for event in items] + [name for name in names if results[name] is None]
-    pinned, others = split_pins(order, config.get("pinned_projects", ()))
+    pinned, others = split_pins(order, pinned_projects)
+    return [by_name[repo] for repo in (pinned + others)[:FEATURED_LIMIT]], pinned, items[:RECENT_LIMIT]
+
+
+def render(config: dict, records: list[dict]) -> tuple[str, str]:
+    owner = config["user"]
+    featured, pinned, items = selection(records, config.get("pinned_projects", ()))
     destinations = project_links(config.get("project_links", {}))
     showcase = config.get("project_layout") == "showcase"
     links = []
-    for repo in (pinned + others)[:FEATURED_LIMIT]:
-        meta = by_name[repo]
+    for meta in featured:
+        repo = meta["name"]
         name = escape(config["names"].get(repo, repo))
         link = ""
         if repo in config["project_icons"]:
@@ -253,8 +260,8 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
             link += f' · <a href="{escape(destination["url"])}">{escape(destination["label"])} ↗</a>'
         if not showcase and repo in pinned:
             link += ' <sub>置顶</sub>'
-        if not showcase and results[repo]:
-            link += f' <sub>{results[repo].date:%m/%d}</sub>'
+        if not showcase and meta["event"]:
+            link += f' <sub>{meta["event"].date:%m/%d}</sub>'
         release = meta["release"]
         if release and not (showcase and destination):
             link += f' <sub><a href="{escape(release.url)}">{escape(release.title)}</a></sub>'
@@ -266,7 +273,7 @@ def render(config: dict, records: list[dict]) -> tuple[str, str]:
             subtitle = f'<sub>{escape(detail or "公开项目")}</sub>'
         links.append(f'{link}<br>\n  {subtitle}')
     lines = []
-    for event in items[:RECENT_LIMIT]:
+    for event in items:
         name = escape(config["names"].get(event.repo, event.repo))
         lines.append(
             f'  <li><strong>{name}</strong> · <a href="{escape(event.url)}">'

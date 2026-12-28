@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from . import charts, data, landscape, projects, settings
+from . import charts, components, data, landscape, projects, settings, skills
 from .settings import ART
 
 ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
@@ -49,14 +49,18 @@ def add_charts(files, snapshot, selected):
                 files["assets/metrics-" + suffix] = charts.metric_cards(repos, stats, mode, compact)
 
 
-def project_blocks(config, snapshot):
+def project_records(config, snapshot):
     records = []
     for item in snapshot["projects"]:
         name = item["name"]
         if not projects.REPO_NAME.fullmatch(name) or name in {".", ".."}:
             raise ValueError("Invalid repository name")
         records.append(item | {key: read_event(config["user"], name, item[key]) for key in ("event", "release")})
-    return projects.render(config, records)
+    return records
+
+
+def project_blocks(config, snapshot):
+    return projects.render(config, project_records(config, snapshot))
 
 
 def banner(markup, user):
@@ -128,8 +132,18 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
         add_charts(result, snapshot, selected)
     if "metrics" in selected:
         fields["stats_link"] = '<a href="./assets/rank-snapshot.json">统计快照</a> · '
-    if "projects" in selected or "recent" in selected:
-        fields["nav"], fields["recent"] = project_blocks(config, snapshot)
+    if projects.PROJECT_COMPONENTS.intersection(selected):
+        records = project_records(config, snapshot)
+        if {"projects", "recent"}.intersection(selected):
+            fields["nav"], fields["recent"] = projects.render(config, records)
+        if "project_cards" in selected:
+            fields["project_cards"] = components.project_cards(result, config, records)
+        if "changelog" in selected:
+            fields["changelog"] = components.changelog(result, config, records, snapshot.get("date", ""))
+    if "social" in selected:
+        fields["social"] = components.social(result, config)
+    if "status" in selected:
+        fields["status"] = components.status(result, config)
     if "intro" in selected:
         intro = escape(config.get("intro", f"@{user}"))
         url = config.get("link_url")
@@ -157,18 +171,27 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
         result.update(signature(config["signature_lines"]))
     if "footer" in selected:
         sources.append(ART / "ridge.svg")
-    if "projects" in selected:
+    if {"projects", "project_cards"}.intersection(selected):
         for key in config["project_icons"]:
-            result[f"assets/icons/{key}.svg"] = (icon_dir / f"{key}.svg").read_text(encoding="utf-8")
-    if "skills" in selected:
+            if "projects" in selected or f'src="./assets/icons/{key}.svg"' in fields["project_cards"]:
+                result[f"assets/icons/{key}.svg"] = (icon_dir / f"{key}.svg").read_text(encoding="utf-8")
+    if {"skills", "stack_wall"}.intersection(selected):
         sources.extend(ART / "skills" / f"{key}.svg" for key in config["skills"])
     for source in sources:
         path = source.relative_to(ART).as_posix().replace("skills/", "icons/")
         markup = source.read_text(encoding="utf-8")
         result[f"assets/{path}"] = banner(markup, user) if "{{user}}" in markup else markup
 
-    if "skills" in selected:
-        fields["skills"] = "\n".join(skill_card(result, key) for key in config["skills"])
+    if {"skills", "stack_wall"}.intersection(selected):
+        cards = {key: skill_card(result, key) for key in config["skills"]}
+        if "skills" in selected:
+            fields["skills"] = "\n".join(cards.values())
+        if "stack_wall" in selected:
+            fields["stack_wall"] = "\n".join(
+                f'<h3 align="center">{group}</h3>\n<p align="center">\n' +
+                "\n".join(cards[key] for key in keys) + "\n</p>"
+                for group, keys in skills.grouped(config["skills"])
+            )
     template = (ART / "profile.md").read_text(encoding="utf-8")
     blocks = re.split(r"<!-- component:(\w+) -->\n", template)
     sections = dict(zip(blocks[1::2], blocks[2::2]))

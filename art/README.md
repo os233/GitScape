@@ -81,7 +81,7 @@ python -m gitscape --user octocat --components skills --skills cpp,rust,go,git,d
 
 ## 山行路标
 
-在 `components` 中加入 `waypoints`，会按配置的先后顺序生成指向实际存在的**精选项目、开发动态和开发统计**的路标。支持 GitHub 的命名锚点和本地预览的跳转。路标使用独立深浅色图片，不依赖交互脚本；窄屏自然换行。
+在 `components` 中加入 `waypoints`，会按配置的先后顺序生成指向实际存在的可导航章节的路标（原有精选项目、开发动态、开发统计，以及[五种新组件](./components.md)）。支持 GitHub 的命名锚点和本地预览的跳转。路标使用独立深浅色图片，不依赖交互脚本；窄屏自然换行。
 
 可以在同一组路标后附加**最多三个**自定义链接；将 `waypoint_links` 放在 TOML 根级（在第一个 `[表名]` 之前），或账号对应配置内。目标仅允许不含登录凭据的 HTTPS 链接，不读取链接目标的内容；标签控制在四个汉字或八个显示列以内。只选 `waypoints` 时，如果有自定义链接就仅显示这些链接；否则显示公共仓库和贡献日历。
 
@@ -112,4 +112,4 @@ python -m gitscape --user octocat --components waypoints --offline
 
 新增纹样应保持独立的 16 × 16 viewBox 和整数路径、`title` 与 `desc`，并加入 `gitscape/landscape.py` 和图鉴。技术卡沿用现有的 148 × 54 viewBox、独立 glyph、plate 与两个文字节点，由现有构建器生成 112 × 80 紧凑版。图鉴分类位于 `gitscape/catalog.py`；离线测试检查库存完整性与两种几何布局是否保持一致。
 
-[返回完整组件列表及发布说明](../README.md#gallery)
+[查看可组合的山行组件库](./components.md) · [返回完整组件列表及发布说明](../README.md#gallery)

@@ -73,6 +73,31 @@ GitScape 指数衡量近期活跃和公开项目参与情况。满分 100，活�
 
 </details>
 
+<!-- component:project_cards -->
+{{project_cards_heading}}
+
+{{project_cards}}
+
+<!-- component:changelog -->
+{{changelog_heading}}
+
+{{changelog}}
+
+<!-- component:stack_wall -->
+{{stack_wall_heading}}
+
+{{stack_wall}}
+
+<!-- component:social -->
+{{social_heading}}
+
+{{social}}
+
+<!-- component:status -->
+{{status_heading}}
+
+{{status}}
+
 <!-- component:footer -->
 <p align="center">
   <img src="./assets/ridge.svg" width="540" alt="">{{footer_text}}

@@ -4,12 +4,54 @@ from pathlib import Path
 from unicodedata import east_asian_width
 
 from . import landscape
-from .projects import FEATURED_LIMIT, REPO_NAME, project_links
+from .projects import FEATURED_LIMIT, PROJECT_COMPONENTS, REPO_NAME, project_links
 
 USER = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?")
 ART = Path(__file__).resolve().parents[1] / "art"
-COMPONENTS = ("banner", "signature", "intro", "waypoints", "skills", "activity", "metrics", "projects", "recent", "footer")
-DYNAMIC = {"activity", "metrics", "projects", "recent"}
+COMPONENTS = ("banner", "signature", "intro", "waypoints", "skills", "activity", "metrics", "projects", "recent", "footer",
+              "project_cards", "changelog", "stack_wall", "social", "status")
+OPTIONAL = {"signature", "waypoints", "project_cards", "changelog", "stack_wall", "social", "status"}
+DYNAMIC = {"activity", "metrics"} | PROJECT_COMPONENTS
+
+
+def validate_links(links, field, *, limit, columns):
+    if not isinstance(links, list) or len(links) > limit:
+        raise ValueError(f"Expected up to {limit} {field}")
+    validated, seen = [], set()
+    for i, item in enumerate(links, 1):
+        if (not isinstance(item, dict) or set(item) != {"label", "url", "motif"}
+                or not isinstance(item["motif"], str) or item["motif"] not in landscape.MOTIFS):
+            raise ValueError(f"Expected label, url and bundled motif in {field}")
+        try:
+            entry = project_links({f"link-{i}": {"label": item["label"], "url": item["url"]}})[f"link-{i}"]
+        except ValueError as error:
+            raise ValueError(f"Invalid {field} entry {i}") from error
+        if display_columns(entry["label"]) > columns:
+            raise ValueError(f"Keep {field} labels within {columns} display columns")
+        if entry["url"] in seen:
+            raise ValueError(f"Duplicate {field} destination")
+        seen.add(entry["url"])
+        validated.append(entry | {"motif": item["motif"]})
+    return validated
+
+
+def display_columns(value):
+    return sum(2 if east_asian_width(c) in ("W", "F") else 1 for c in value)
+
+
+def validate_status(raw):
+    if not isinstance(raw, dict) or set(raw) - {"title", "note", "motif"}:
+        raise ValueError("Expected title, optional note and bundled motif in status")
+    title, note, motif = raw.get("title", ""), raw.get("note", ""), raw.get("motif", "lantern")
+    for key, text, limit in (("title", title, 36), ("note", note, 160)):
+        if (not isinstance(text, str) or (text and not text.isprintable())
+                or display_columns(text) > limit):
+            raise ValueError(f"Invalid status.{key}: use at most {limit} printable display columns")
+    if not isinstance(motif, str) or motif not in landscape.MOTIFS:
+        raise ValueError("Expected bundled motif in status")
+    if raw and not title.strip():
+        raise ValueError("Expected a non-empty status.title")
+    return {"title": title.strip(), "note": note.strip(), "motif": motif} if raw else {}
 
 
 def resolve(raw, *, icon_dir=ART / "icons"):
@@ -28,7 +70,7 @@ def resolve(raw, *, icon_dir=ART / "icons"):
         raise ValueError("Expected three signature_lines of 1-29 printable ASCII characters each")
     if "components" not in config:
         config["components"] = [
-            c for c in COMPONENTS if c not in ("signature", "waypoints") and (c != "skills" or config["skills"])
+            c for c in COMPONENTS if c not in OPTIONAL and (c != "skills" or config["skills"])
         ]
     # A project icon must be a regular file directly inside the config's icons directory.
     icon_root = icon_dir.parent.resolve() / icon_dir.name
@@ -71,32 +113,15 @@ def resolve(raw, *, icon_dir=ART / "icons"):
         key not in landscape.SECTIONS or not isinstance(motif, str) or motif not in landscape.MOTIFS
         for key, motif in overrides.items()
     ):
-        raise ValueError("Expected section_motifs to map activity, metrics or projects to bundled motifs")
+        raise ValueError("Expected section_motifs to map supported section names to bundled motifs")
     config["section_motifs"] = overrides
 
-    links = config.get("waypoint_links", [])
-    if not isinstance(links, list) or len(links) > 3:
-        raise ValueError("Expected up to three waypoint_links")
-    validated, seen = [], set()
-    for i, item in enumerate(links, 1):
-        if (not isinstance(item, dict) or set(item) != {"label", "url", "motif"}
-                or not isinstance(item["motif"], str) or item["motif"] not in landscape.MOTIFS):
-            raise ValueError("Expected label, url and bundled motif in waypoint_links")
-        # Reuse the existing portable project's HTTPS destination validation.
-        try:
-            entry = project_links({f"link-{i}": {"label": item["label"], "url": item["url"]}})[f"link-{i}"]
-        except ValueError as error:
-            raise ValueError(f"Invalid waypoint_links entry {i}") from error
-        if sum(2 if east_asian_width(c) in ("W", "F") else 1 for c in entry["label"]) > 8:
-            raise ValueError("Keep waypoint_links labels within eight display columns (four Chinese characters)")
-        if entry["url"] in seen:
-            raise ValueError("Duplicate waypoint_links destination")
-        seen.add(entry["url"])
-        validated.append(entry | {"motif": item["motif"]})
-    config["waypoint_links"] = validated
+    config["waypoint_links"] = validate_links(config.get("waypoint_links", []), "waypoint_links", limit=3, columns=8)
+    config["social_links"] = validate_links(config.get("social_links", []), "social_links", limit=6, columns=32)
+    config["status"] = validate_status(config.get("status", {}))
     project_links(config.get("project_links", {}))
     if not config["components"]:
         raise ValueError("Choose at least one component")
-    if "skills" in config["components"] and not config["skills"]:
+    if {"skills", "stack_wall"}.intersection(config["components"]) and not config["skills"]:
         raise ValueError("Select at least one skill in profile.toml")
     return config

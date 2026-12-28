@@ -11,6 +11,11 @@ SECTIONS = {
     "activity": ("falls", "开发动态", "ACTIVITY"),
     "metrics": ("summit", "开发统计", "METRICS"),
     "projects": ("pavilion", "精选项目", "PROJECTS"),
+    "project_cards": ("pavilion", "项目卡片", "PROJECTS"),
+    "changelog": ("ferry", "更新日志", "UPDATES"),
+    "stack_wall": ("bamboo", "技术图谱", "STACK"),
+    "social": ("bridge", "社交链接", "SOCIAL"),
+    "status": ("lantern", "当前状态", "STATUS"),
 }
 PAPER = {
     "light": ("#eef3f1", "#c1d1cd", "#24394a", "#476062"),
@@ -31,6 +36,12 @@ def heading(section, overrides=None):
             f'<img src="./{mark_path(motif)}" width="32" height="32" alt=""> {title}</h2>')
 
 
+def glyph_paths(motif):
+    """Only trusted bundled geometry, never references, scripts or caller art."""
+    glyph = ET.parse(ART / Path(mark_path(motif)).name).getroot().find("{*}g")
+    return "".join(f'<path fill="{p.attrib["fill"]}" d="{p.attrib["d"]}"/>' for p in glyph)
+
+
 def badge(motif, label, tag, mode, *, custom=False):
     """A small trail sign. Embed the paths, not an external <use> or <image>."""
     paper, edge, ink, muted = PAPER[mode]
@@ -39,9 +50,7 @@ def badge(motif, label, tag, mode, *, custom=False):
     label_size = 13 if custom else 14
     width = min(59, sum(13 if east_asian_width(c) in ("W", "F") else 8.5 for c in label))
     fit = f' textLength="{width:g}" lengthAdjust="spacingAndGlyphs"' if custom else ""
-    glyph = ET.parse(ART / Path(mark_path(motif)).name).getroot().find("{*}g")
-    # Geometry is build-time, trusted art; serialize only the original pigment paths.
-    paths = "".join(f'<path fill="{p.attrib["fill"]}" d="{p.attrib["d"]}"/>' for p in glyph)
+    paths = glyph_paths(motif)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="112" height="44" viewBox="0 0 112 44" role="img" aria-labelledby="t">
 <title id="t">{escape(label)}</title>
 <g shape-rendering="crispEdges">

@@ -110,7 +110,7 @@ def collect(user, components=("metrics",), *, pinned_projects=()):
         result["days"] = calendar(user, today)
     if "metrics" in components:
         result.update(metrics(user, today))
-    if {"projects", "recent", "metrics"}.intersection(components):
+    if (projects.PROJECT_COMPONENTS | {"metrics"}).intersection(components):
         print("Reading repositories and public milestones...", flush=True)
         repos, feeds = projects.read_public(user, pinned_projects=pinned_projects)
         records = projects.digest(user, feeds)

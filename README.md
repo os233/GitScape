@@ -47,6 +47,7 @@ python -m gitscape --user octocat
 | 获取最新公开数据 | `python -m gitscape --user octocat --live` |
 | 从上次快照重新生成 | `python -m gitscape --user octocat --offline` |
 | 离线做一张横幅 | `python -m gitscape --user octocat --components banner --offline` |
+| 查看五种新组合组件图鉴 | `python -m gitscape.catalog --components` |
 | 离线打开图鉴、导出独立技术图标 | `python -m gitscape.catalog` |
 | 单独生成山行路标，无需快照 | `python -m gitscape --user octocat --components waypoints --offline` |
 | 只生成贡献图和统计 | `python -m gitscape --user octocat --components activity,metrics` |
@@ -240,7 +241,7 @@ Spoon-Knife = "ferry"
 | 技术卡片 | `skills` 使用 [art/skills](./art/skills) 中的文件名，省略 `.svg` |
 | 项目名称和简介 | 在 `[names]` 和 `[captions]` 下用原始仓库名作键。含点号的名称加引号，例如 `"octocat.github.io" = "博客"` |
 | 项目排版和入口 | `project_layout` 选择 `detailed` 或 `showcase`。`[project_links]` 为每个入选项目提供一个额外入口。[查看展示规则](#featured) |
-| 路标与章节纹样 | 在 `components` 加入 `waypoints`；可选 `waypoint_links`（最多 3 个 HTTPS 链接）和 `[section_motifs]`，为活动、统计或项目挑选纹样 |
+| 路标与章节纹样 | 在 `components` 加入 `waypoints`；可选 `waypoint_links`（最多 3 个 HTTPS 链接）和 `[section_motifs]`，为活动、统计、项目或其他可导航组件挑选纹样 |
 | 山水纹样 | 在 `[project_motifs]` 中填写仓库名与[纹样 ID](./art/README.md)。不用提供文件；同一仓库仍优先使用自定义图标 |
 | 项目图标 | 把独立的 SVG 文件放进配置旁的 `icons/`，在 `project_icons` 列出仓库名。文件名大小写须与仓库一致，避免和技术卡片同名 |
 
@@ -272,6 +273,11 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 | `projects` | 最多 6 个项目，支持置顶、自动补位、图标、简介和发布链接 | 自有公开仓库与动态 |
 | `recent` | 折叠展示最近 8 条项目动态和数据说明 | 自有公开仓库与动态 |
 | `footer` | 像素山脊与可选文案 | 本地 |
+| `project_cards` | 像素项目卡；沿用精选项目、置顶与自定义图标 | 自有公开仓库与动态，可选 |
+| `changelog` | 像素更新日志；沿用最近项目动态与实际日期 | 自有公开仓库与动态，可选 |
+| `stack_wall` | 按编程语言、前端、工程工具分类展示技术卡 | 本地，可选 |
+| `social` | 自定义 HTTPS 社交或网站入口卡 | 本地，可选 |
+| `status` | 手动维护的近况状态牌，不表示实时在线 | 本地，可选 |
 
 <p align="center">
   <img src="./art/skills/cpp.svg" width="148" alt="C++">
@@ -281,6 +287,8 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 </p>
 
 [像素山水图鉴：查看九枚山水纹样、18 张技术卡、独立像素图标和路标用法 →](./art/README.md)
+
+**想要更自由的组件布局？** [山行组件库 →](./art/components.md) 包含五种新组件的实图、组合示例和配置说明。直接通过 `components` 选择和排列它们，老配置默认保持原样。
 
 在 389 像素及以下的视口，生成的主页使用 112 × 80 像素的技术卡片，方便在 320 像素手机上排成两列。更宽的视口沿用 148 × 54 像素的横版。手动复制这组卡片时，请保留 `<picture>` 标签和 `assets/icons/`、`assets/skills-compact/` 两个目录。
 
