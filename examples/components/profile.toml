@@ -1,0 +1,33 @@
+user = "octocat"
+components = ["banner", "status", "waypoints", "stack_wall", "project_cards", "changelog", "social", "footer"]
+skills = ["python", "cpp", "typescript", "react", "git", "docker"]
+pinned_projects = ["Hello-World", "Spoon-Knife"]
+project_layout = "detailed"
+footer_text = "GitScape · Component library"
+social_links = [
+    { label = "GitHub", url = "https://github.com/octocat", motif = "pavilion" },
+    { label = "GitHub Docs", url = "https://docs.github.com/", motif = "bamboo" },
+    { label = "示例站点", url = "https://example.org/", motif = "moon" },
+]
+
+[status]
+title = "示例近况：整理项目"
+note = "正在整理公开项目、技术栈和开发笔记。这是演示配置，不是实时在线状态。"
+motif = "lantern"
+
+[section_motifs]
+project_cards = "summit"
+changelog = "falls"
+stack_wall = "bamboo"
+
+[names]
+Hello-World = "Hello World"
+
+[captions]
+Hello-World = "公开示例仓库 · 演示独立项目卡片"
+
+[project_links]
+Hello-World = { label = "入门教程", url = "https://docs.github.com/zh/get-started/start-your-journey/hello-world" }
+
+[project_motifs]
+Spoon-Knife = "ferry"

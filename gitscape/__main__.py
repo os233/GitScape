@@ -52,7 +52,7 @@ def main():
     cache = target / "snapshot.json"
     if custom:
         suffix = "-".join(config["components"])
-        if "skills" in config["components"]:
+        if {"skills", "stack_wall"}.intersection(config["components"]):
             suffix += "--" + "-".join(config["skills"])
         if args.pinned_projects is not None:
             suffix += "--pinned"
@@ -64,7 +64,7 @@ def main():
         snapshot = {"user": user}
     elif args.offline or (bundled and not args.live):
         snapshot = (json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else example)
-        required = {"activity": "days", "metrics": "commits", "projects": "projects", "recent": "projects"}
+        required = {"activity": "days", "metrics": "commits"} | dict.fromkeys(projects.PROJECT_COMPONENTS, "projects")
         if snapshot["user"] != user or any(required[c] not in snapshot for c in dynamic):
             parser.error(f"No offline data for {user}. Run with --live first.")
     else:
