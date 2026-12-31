@@ -14,6 +14,7 @@ from . import charts, components, data, landscape, projects, settings, skills
 from .settings import ART
 
 ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
+ElementTree.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 
 def read_event(owner, name, raw):
@@ -63,12 +64,35 @@ def project_blocks(config, snapshot):
     return projects.render(config, project_records(config, snapshot))
 
 
-def banner(markup, user):
-    length = min(310, len(user) * 38)
-    size = min(70, max(14, round(length / len(user) * 1.85)))
-    return (markup.replace("{{user}}", user).replace("M241 107", f"M{51 + length} 107")
-            .replace('font-size="70"', f'font-size="{size}"')
-            .replace('letter-spacing="-4"', f'textLength="{length}" lengthAdjust="spacingAndGlyphs"'))
+def banner(markup, user, *, compact=False):
+    """Art-direct the same scene; wrap long logins rather than shrinking them to a caption."""
+    art = ElementTree.fromstring(markup)
+    art.find("{*}title").text = user
+    label = art.find(".//*[@id='account']")
+    label.text = None
+    if compact:
+        art.attrib.update(width="300", height="148", viewBox="0 0 300 148")
+        art.find(".//*[@id='scene']").set("transform", "translate(84 51) scale(.53)")
+        art.find(".//*[@id='veil']").set("width", "192")
+    # GitHub login names contain only ASCII letters, digits and hyphens; retain
+    # every character and distribute them evenly across at most three lines.
+    capacity = 14 if compact else 24
+    rows = (len(user) + capacity - 1) // capacity
+    span = (len(user) + rows - 1) // rows
+    parts = [user[i:i + span] for i in range(0, len(user), span)]
+    x, limit = (17, 164) if compact else (36, 306)
+    size = min(39 if compact else 58, int(limit / (.62 * span)))
+    first = ((94, 74, 60) if compact else (119, 89))[len(parts) - 1]
+    kicker = ((46, 34, 26) if compact else (57, 41))[len(parts) - 1]
+    art.find(".//*[@id='kicker']").set("transform", f"translate({x} {kicker})")
+    label.attrib.update(x=str(x), y=str(first))
+    label.set("font-size", str(size))
+    for i, part in enumerate(parts):
+        # Absolute baselines also work when the SVG is served as a static GitHub image.
+        node = ElementTree.SubElement(label, "{http://www.w3.org/2000/svg}tspan")
+        node.attrib.update(x=str(x), y=str(first + i * (size + 4)))
+        node.text = part
+    return ElementTree.tostring(art, encoding="unicode") + "\n"
 
 
 def signature(lines):
@@ -82,8 +106,8 @@ def signature(lines):
         values[f"steps{i}"] = str(len(line))
     template = (ART / "signature.svg").read_text(encoding="utf-8")
     files = {}
-    for mode, colors in charts.COLORS.items():
-        values["ink"] = colors[2]
+    for mode, ink in (("light", "#171a21"), ("dark", "#f1f3f8")):
+        values["ink"] = ink
         files[f"assets/signature-{mode}.svg"] = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
     static = (ART / "signature-static.svg").read_text(encoding="utf-8")
     files["assets/signature-static.svg"] = static.replace("{{line0}}", values["line0"])
@@ -130,6 +154,12 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
         fields["metrics_description"] = "提交、提交仓库、PR 与 Issue 均按 GitHub GraphQL 截至昨天的近 365 天贡献统计。"
     if "metrics" in selected or "activity" in selected:
         add_charts(result, snapshot, selected)
+        # External SVG descriptions are not announced by every Markdown image
+        # viewer. Give the host image the same snapshot-specific alternative.
+        for section in ("activity", "metrics"):
+            if section in selected:
+                drawing = ElementTree.fromstring(result[f"assets/{section}-light.svg"])
+                fields[f"{section}_alt"] = escape(drawing.findtext("{*}desc"))
     if "metrics" in selected:
         fields["stats_link"] = '<a href="./assets/rank-snapshot.json">统计快照</a> · '
     if projects.PROJECT_COMPONENTS.intersection(selected):
@@ -165,7 +195,11 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
 
     sources = []
     if "banner" in selected:
-        sources.extend(ART.glob("horizon*.svg"))
+        for mode in ("dark", "light"):
+            wide = "horizon.svg" if mode == "dark" else "horizon-light.svg"
+            artwork = (ART / wide).read_text(encoding="utf-8")
+            result["assets/" + wide] = banner(artwork, user)
+            result[f"assets/horizon-compact-{mode}.svg"] = banner(artwork, user, compact=True)
     if "signature" in selected:
         fields["signature_alt"] = escape(" ".join(config["signature_lines"]))
         result.update(signature(config["signature_lines"]))
@@ -180,7 +214,7 @@ def render(config, snapshot, *, icon_dir=ART / "icons"):
     for source in sources:
         path = source.relative_to(ART).as_posix().replace("skills/", "icons/")
         markup = source.read_text(encoding="utf-8")
-        result[f"assets/{path}"] = banner(markup, user) if "{{user}}" in markup else markup
+        result[f"assets/{path}"] = markup
 
     if {"skills", "stack_wall"}.intersection(selected):
         cards = {key: skill_card(result, key) for key in config["skills"]}
