@@ -8,30 +8,30 @@
 <style>
 :root {
   color-scheme: light;
-  --canvas: #f2f5fa;
-  --dot: #d7deea;
+  --canvas: #eff3f2;
+  --dot: #d1dcd9;
   --paper: #fff;
-  --ink: #1f2328;
-  --muted: #526176;
-  --line: #d9dfe7;
-  --link: #0969da;
-  --accent: #244dc0;
+  --ink: #24353d;
+  --muted: #4e6368;
+  --line: #d3dedb;
+  --link: #21617a;
+  --accent: #235e67;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #080d16;
-  --dot: #1c2537;
-  --paper: #0d1117;
-  --ink: #e6edf3;
-  --muted: #a6b4c9;
-  --line: #303a49;
-  --link: #79b9ff;
-  --accent: #a4c3ff;
+  --canvas: #0d171c;
+  --dot: #1e3039;
+  --paper: #101b21;
+  --ink: #e8f0ee;
+  --muted: #b0c4c8;
+  --line: #344b53;
+  --link: #81c6d5;
+  --accent: #a5d4cf;
 }
 @media (prefers-color-scheme: dark) {
   /* Keep the page legible when scripting is disabled. */
-  :root[data-theme="auto"] { color-scheme: dark; --canvas: #080d16; --dot: #1c2537;
-    --paper: #0d1117; --ink: #e6edf3; --muted: #a6b4c9; --line: #303a49; --link: #79b9ff; --accent: #a4c3ff }
+  :root[data-theme="auto"] { color-scheme: dark; --canvas: #0d171c; --dot: #1e3039;
+    --paper: #101b21; --ink: #e8f0ee; --muted: #b0c4c8; --line: #344b53; --link: #81c6d5; --accent: #a5d4cf }
 }
 * { box-sizing: border-box }
 body {
@@ -68,7 +68,7 @@ label span {
   white-space: nowrap;
 }
 label:hover span { color: var(--ink) }
-input:checked + span { background: var(--paper); color: var(--accent); box-shadow: 0 1px 4px #15285826,0 0 0 1px var(--line) }
+input:checked + span { background: var(--paper); color: var(--accent); box-shadow: 0 1px 4px #17323c26,0 0 0 1px var(--line) }
 input:focus-visible + span, a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
 main {
   max-width: 786px;
@@ -76,7 +76,7 @@ main {
   padding: 32px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 6px 26px #14254b0c;
+  box-shadow: 0 6px 26px #15303a10;
   background: var(--paper);
   overflow-wrap: anywhere;
 }
@@ -128,10 +128,10 @@ sub { font-size: 13px; vertical-align: baseline }
   <nav aria-label="预览设置">
     <div class="brand">
       <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" shape-rendering="crispEdges">
-        <path fill="#ffa449" d="M15 2h5v1h2v2h1v4h-1v2h-2v1h-5z"/>
-        <path fill="#6194ff" d="M1 17h2v-3h3v-4h3V6h4v4h3v4h3v3h3v4H1z"/>
-        <path fill="#e0f5ff" d="M9 6h4v4h3v3h-3v-2h-2v2H9v-2H6v-1h3z"/>
-        <path fill="#2753b6" d="M1 19h6v-2h4v-2h4v-2h4v3h2v2h2v4H1z"/>
+        <path fill="#dda76f" d="M15 2h5v1h2v2h1v4h-1v2h-2v1h-5z"/>
+        <path fill="#698f96" d="M1 17h2v-3h3v-4h3V6h4v4h3v4h3v3h3v4H1z"/>
+        <path fill="#e4eada" d="M9 6h4v4h3v3h-3v-2h-2v2H9v-2H6v-1h3z"/>
+        <path fill="#365f6c" d="M1 19h6v-2h4v-2h4v-2h4v3h2v2h2v4H1z"/>
       </svg>
       <b>GitScape</b><small>/ @octocat</small>
     </div>
@@ -157,6 +157,8 @@ sub { font-size: 13px; vertical-align: baseline }
 <main>
 <p align="center">
   <picture>
+    <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/horizon-compact-dark.svg">
+    <source media="(max-width: 560px)" srcset="./assets/horizon-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/horizon.svg">
     <img src="./assets/horizon-light.svg" width="720" alt="octocat">
   </picture>
@@ -171,7 +173,7 @@ sub { font-size: 13px; vertical-align: baseline }
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/activity-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/activity-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
-    <img width="720" alt="最近 56 天的每日贡献走势（截至昨天）" src="./assets/activity-light.svg">
+    <img width="720" alt="2026-10-30 至 2026-12-24 的最近 56 天：0 次 GitHub 主页可见贡献、0 个活跃日、单日最高 0 次。这 56 天暂无可见贡献" src="./assets/activity-light.svg">
   </picture>
 </p>
 
@@ -182,7 +184,7 @@ sub { font-size: 13px; vertical-align: baseline }
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/metrics-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/metrics-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/metrics-dark.svg">
-    <img width="720" alt="GitHub 统计：环形分档、获星、提交、PR、Issues、贡献仓库与主要语言" src="./assets/metrics-light.svg">
+    <img width="720" alt="GitScape 自定义活跃指数：22.00/100，D 档，快照 2026-12-25。GitHub GraphQL 近 365 天贡献。获星：21836；近一年提交：0；近一年 PR：0；近一年 Issue：0；近一年提交仓库：0。主要语言按公开仓库计数：CSS 1，HTML 1。" src="./assets/metrics-light.svg">
   </picture>
 </p>
 

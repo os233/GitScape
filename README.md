@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+    <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./examples/horizon-compact-dark.svg">
+    <source media="(max-width: 560px)" srcset="./examples/horizon-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./examples/horizon.svg">
     <img src="./examples/horizon-light.svg" width="720" alt="GitScape · 像素山水">
   </picture>
@@ -14,10 +16,6 @@
 
 用 Python 3.11+ 标准库生成 README 和 SVG。所有图片随仓库保存，访客无需连接第三方统计服务。
 
-[![GitScape 本地预览，支持切换主题和宽度。精选项目提供试用和文档入口](./examples/preview.png)](#quickstart)
-
-上图使用 [os233 的主页配置](https://github.com/os233/os233/tree/main/.gitscape)。顶部的宽度与主题切换仅在本地预览中显示。GitHub 上的 README 会根据屏幕宽度和配色偏好选择对应图片。
-
 <a id="quickstart"></a>
 ## 本地试用
 
@@ -30,6 +28,20 @@ python -m gitscape --offline
 ```
 
 打开 `profile/preview.html`，试试 **窄屏** 和 **深色**。窄屏模式把内容限制在 390 像素内，并加载紧凑版图表。切换设置不会改写文件。禁用 JavaScript 时仍可查看跟随系统的静态预览。
+
+<details>
+<summary>查看离线示例的两张数据图</summary>
+
+<p align="center">
+  <a href="./profile/README.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./examples/preview-dark.webp">
+    <img src="./examples/preview.png" width="720" alt="octocat 离线示例的两张实际图表：56 天可见贡献和按公开仓库统计的主要语言">
+  </picture></a>
+</p>
+
+图中是仓库内 [octocat 公开快照](./profile/snapshot.json) 的实渲结果，不是实时数据。点图可看完整示例。手机会换用独立排版的横幅和图表，不是把桌面图等比缩小。
+
+</details>
 
 准备生成自己的主页时，把下面的 **`octocat` 换成你的 GitHub 登录名**，无需填写 `@` 或网址。
 
@@ -316,10 +328,12 @@ python -m gitscape --config ../octocat/.gitscape/profile.toml --user octocat --l
 <a id="embed"></a>
 ### 单独引用组件
 
-保留手写 README 时，将生成的 `assets/horizon.svg` 和 `assets/horizon-light.svg` 复制到自己的 `assets/`，然后插入以下片段。
+保留手写 README 时，将生成的四个 `assets/horizon*.svg` 文件复制到自己的 `assets/`，然后插入以下片段。
 
 ```html
 <picture>
+  <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/horizon-compact-dark.svg">
+  <source media="(max-width: 560px)" srcset="./assets/horizon-compact-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/horizon.svg">
   <img src="./assets/horizon-light.svg" width="720" alt="我的 GitHub 横幅">
 </picture>

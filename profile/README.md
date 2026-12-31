@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+    <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/horizon-compact-dark.svg">
+    <source media="(max-width: 560px)" srcset="./assets/horizon-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/horizon.svg">
     <img src="./assets/horizon-light.svg" width="720" alt="octocat">
   </picture>
@@ -14,7 +16,7 @@
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/activity-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/activity-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
-    <img width="720" alt="最近 56 天的每日贡献走势（截至昨天）" src="./assets/activity-light.svg">
+    <img width="720" alt="2026-10-30 至 2026-12-24 的最近 56 天：0 次 GitHub 主页可见贡献、0 个活跃日、单日最高 0 次。这 56 天暂无可见贡献" src="./assets/activity-light.svg">
   </picture>
 </p>
 
@@ -25,7 +27,7 @@
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/metrics-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/metrics-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/metrics-dark.svg">
-    <img width="720" alt="GitHub 统计：环形分档、获星、提交、PR、Issues、贡献仓库与主要语言" src="./assets/metrics-light.svg">
+    <img width="720" alt="GitScape 自定义活跃指数：22.00/100，D 档，快照 2026-12-25。GitHub GraphQL 近 365 天贡献。获星：21836；近一年提交：0；近一年 PR：0；近一年 Issue：0；近一年提交仓库：0。主要语言按公开仓库计数：CSS 1，HTML 1。" src="./assets/metrics-light.svg">
   </picture>
 </p>
 

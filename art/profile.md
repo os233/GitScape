@@ -1,6 +1,8 @@
 <!-- component:banner -->
 <p align="center">
   <picture>
+    <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/horizon-compact-dark.svg">
+    <source media="(max-width: 560px)" srcset="./assets/horizon-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/horizon.svg">
     <img src="./assets/horizon-light.svg" width="720" alt="{{user}}">
   </picture>
@@ -34,7 +36,7 @@
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/activity-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/activity-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
-    <img width="720" alt="最近 56 天的每日贡献走势（截至昨天）" src="./assets/activity-light.svg">
+    <img width="720" alt="{{activity_alt}}" src="./assets/activity-light.svg">
   </picture>
 </p>
 
@@ -46,7 +48,7 @@
     <source media="(max-width: 560px) and (prefers-color-scheme: dark)" srcset="./assets/metrics-compact-dark.svg">
     <source media="(max-width: 560px)" srcset="./assets/metrics-compact-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/metrics-dark.svg">
-    <img width="720" alt="GitHub 统计：环形分档、获星、提交、PR、Issues、贡献仓库与主要语言" src="./assets/metrics-light.svg">
+    <img width="720" alt="{{metrics_alt}}" src="./assets/metrics-light.svg">
   </picture>
 </p>
 

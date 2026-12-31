@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="148" viewBox="0 0 300 148" role="img" aria-labelledby="title">
+<title id="title">GitScape</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .water { animation: water 9s ease-in-out infinite alternate }
+  .air { animation: air 6s ease-in-out infinite alternate }
+}
+@keyframes water { to { transform: translateX(3px); opacity: .65 } }
+@keyframes air { to { opacity: .5 } }
+</style>
+<defs>
+  <linearGradient id="sky" x2="1" y2=".25"><stop stop-color="#11262f" /><stop offset=".56" stop-color="#1c3c48" /><stop offset="1" stop-color="#35545f" /></linearGradient>
+  <linearGradient id="haze"><stop offset=".47" stop-color="#152b35" /><stop offset=".8" stop-color="#152b35" stop-opacity=".82" /><stop offset="1" stop-color="#152b35" stop-opacity="0" /></linearGradient>
+  <clipPath id="frame"><rect width="100%" height="100%" rx="12" /></clipPath>
+  <path id="pine" fill="#0d2631" d="M-1 0h3v4h2v4h3v3H4v2h4v3h3v3H5v2h5v3h3v3H2v10h-3V27h-11v-3h3v-3h5v-2h-6v-3h3v-3h4v-2h-3V8h3V4h2z" />
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="100%" height="100%" fill="url(#sky)" />
+  <g id="scene" transform="translate(84 51) scale(.53)" shape-rendering="crispEdges">
+    <g fill="#d2d4bd"><path d="M152 27h3v3h-3zM182 15h2v2h-2zM361 32h3v3h-3zM378 15h2v2h-2zM91 48h2v2h-2z" /><path class="air" d="M212 22h2v3h3v2h-3v3h-2v-3h-3v-2h3zM385 52h2v2h2v2h-2v2h-2v-2h-2v-2h2z" /></g>
+    <path fill="#e5c794" d="M282 18h11v2h-6v3h-4v4h-3v6h-1v8h2v6h4v4h5v3h8v1h7v-2h5v-2h4v-3h2v6h-3v5h-5v4h-6v2h-9v-1h-7v-3h-6v-4h-4v-6h-3v-7h-1v-9h2v-7h4v-6h5v-3h4z" />
+    <path fill="#46656f" d="M0 142v-10h26v-9h18v-8h16v-9h12v-8h12v-5h11v-8h7v-7h10v-8h7v-6h9v-6h10v5h7v8h8v3h8v9h10v7h18v9h16v7h30v-8h12v-7h13v-8h9v-8h10v-7h9v-7h11v-7h12v-6h14v8h7v4h11v7h13v9h11v7h19v7h17v-5h12v-7h12v-8h8v-8h10v-6h15v74z" />
+    <path fill="#758d8a" d="M104 78h8v-8h7v-6h9v-6h10v5h7v8h8v3h-13v-4h-7v5h-7v-3h-5v6h-8v4h-9zM277 77h9v-7h9v-7h11v-7h12v-6h14v8h7v4h11v7h-13v-3h-10v-4h-6v7h-8v-3h-6v6h-11v5z" />
+    <path fill="#304f5d" d="M-4 140v-4h24v-7h25v-6h17v-8h13v-8h9v-7h10v-6h9v-6h9v-8h11v-6h14v7h7v4h7v6h10v9h11v6h19v5h16v6h18v5h33v-6h16v-8h9v-5h10v-7h11v-5h10v-8h12v7h12v8h9v4h17v8h17v4h19v7h15v-8h12v-8h13v-9h10v-5h16v59z" />
+    <path fill="#527582" d="M102 95h10v-8h9v-7h10v-4h6v5h7v4h7v6h-9v-3h-11v4h-5v-3h-5v6h-8v4h-11z" />
+    <path fill="#233f4c" d="M0 141v-4h9v-5h9v-4h17v2h13v4h17v3h28v-3h10v-4h6v-3h12v3h17v4h37v-5h8v-4h12v-5h12v-6h9v-5h8v-4h8v6h7v5h9v5h13v8h18v4h27v-5h12v-6h12v-7h7v-5h9v-7h11v-6h14v7h8v5h11v7h18v4h9v-7h16v-5h17v47H0z" />
+    <path fill="#3c626b" d="M-8 139h468v52H-8z" />
+    <path class="water" fill="#9fa996" d="M260 143h59v2h-59zM272 148h39v2h-39zM261 152h26v2h-26zM292 153h14v2h-14zM275 158h23v2h-23zM282 164h12v2h-12z" />
+    <path fill="#709497" d="M94 144h23v1H94zM125 151h35v1h-35zM151 146h16v1h-16zM196 155h17v1h-17zM184 164h26v1h-26zM312 149h27v1h-27zM334 158h20v1h-20zM243 175h19v1h-19z" />
+    <path fill="#122b34" d="M-10 160h19v-5h9v-3h14v-5h13v-6h8v-3h12v2h12v5h12v5h14v4h16v4h19v5h17v4h19v6h22v4h20v5h12v5H-10zM442 111h-10v7h-8v6h-8v6h-14v5h-12v5h-12v5h-16v5h-17v5h-16v7h-14v6h-22v8h-19v8h168z" />
+    <g><use xlink:href="#pine" transform="translate(387 110) scale(.68)" /><use xlink:href="#pine" transform="translate(417 81) scale(1.2)" /><use xlink:href="#pine" transform="translate(435 72) scale(1.4)" /></g>
+    <path fill="#0d2631" d="M-11 177h23v-5h14v-3h19v-5h12v-5h12v-5h13v7h9v3h19v7h19v4h25v5h25v5h14v5H-11zM440 147h-17v6h-15v5h-8v6h-14v5h-17v6h-27v8h-17v6h115z" />
+    <g transform="translate(63 134)">
+      <path fill="#233c43" d="M-13 0h3v15h-3zM0 0h3v15H0zM12 0h3v15h-3zM-15 12h32v3h-32z" />
+      <path fill="#142d36" d="M-19-4h6v-2h5v-3h4v-3h3v-3h3v3h3v3h4v3h5v2h7v-2h2v5h-3v2h-37v-2h-3v-5h1z" />
+      <path fill="#64828a" d="M-16-3h10v-2h5v-2h5v2h5v2h8v2h-33z" /><path fill="#f2b981" d="M4 2h5v6H4z" />
+    </g>
+    <g transform="translate(236 155)"><path fill="#0d2631" d="M-9-2h4v2H7v-2h4v2H9v2H7v2H-5V2h-3zM-2-4h4v4h-4z" /><path fill="#f2b981" d="M-2-6h3v3h-3z" /></g>
+  </g>
+  <rect id="veil" width="192" height="100%" fill="url(#haze)" />
+  <g transform="translate(17 46)" id="kicker" fill="#acc4c6" font-family="ui-monospace,Consolas,monospace">
+    <path fill="#e7af78" d="M0-7h5v5H0zM7-4h9v2H7z" /><text x="24" font-size="11" letter-spacing="1.6">FIELD NOTES</text>
+  </g>
+  <text id="account" x="17" y="94" font-family="ui-monospace,Consolas,monospace" font-size="33" font-weight="700" fill="#ecf3e9"><tspan x="17" y="94">GitScape</tspan></text>
+</g>
+</svg>
